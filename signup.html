@@ -2,31 +2,45 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Create Account | FAEXXOR Pharmacy</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0284C7">
+  <title>Create Account | FX PHARMARKET</title>
+  <!-- shared Light / Auto / Dark theme for the whole website -->
+  <script src="theme.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="auth.css">
 </head>
-<body>
+<!-- data-fx-own: this page styles its own dark mode -->
+<body data-fx-own="1">
 <main class="auth-layout">
 
   <aside class="auth-brand">
     <div class="brand">
-      <span class="brand-name">FAEXXOR</span>
-      <span class="brand-sub">Pharmacy</span>
+      <span class="brand-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>
+      <span><span class="brand-name">FX PHARMARKET</span><span class="brand-sub">Healthcare. Convenience. Trust.</span></span>
     </div>
     <p class="brand-message">Manage your medicines, orders and delivery in one safe place.</p>
+    <ul class="brand-points">
+      <li><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>Secure sign-in to your own account</li>
+      <li><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8M12 13v8"/></svg></span>Track every order from start to delivery</li>
+      <li><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span>Send prescriptions to our pharmacist</li>
+    </ul>
   </aside>
 
   <section class="auth-panel">
     <div class="auth-card">
 
+      <a class="auth-home" href="index.html">&larr; Back to shop</a>
+
       <div class="brand brand-mobile">
-        <span class="brand-name">FAEXXOR</span>
-        <span class="brand-sub">Pharmacy</span>
+        <span class="brand-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>
+        <span><span class="brand-name">FX PHARMARKET</span><span class="brand-sub">Healthcare. Convenience. Trust.</span></span>
       </div>
 
       <h1>Create your account</h1>
-      <p class="subtitle">Join FAEXXOR Pharmacy and manage your medicines, orders and delivery information easily.</p>
+      <p class="subtitle">Join FX PHARMARKET to order medicines, send prescriptions and track your deliveries easily.</p>
 
       <div id="message" class="message" role="alert" aria-live="polite" hidden></div>
 
@@ -82,7 +96,7 @@
 
         <label class="check terms">
           <input type="checkbox" id="terms">
-          <span>I agree to the <a href="#">Terms &amp; Conditions</a> and <a href="#">Privacy Policy</a></span>
+          <span>I agree to the <a href="terms.html" target="_blank" rel="noopener">Terms &amp; Conditions</a> and <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a></span>
         </label>
         <small class="field-error" id="termsError"></small>
 
@@ -103,5 +117,25 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="firebase.js"></script>
 <script src="auth.js"></script>
+<script>
+/* password checklist ticks (display only; the real checks stay in auth.js) */
+(function () {
+  var pw = document.getElementById("password");
+  if (!pw) return;
+  var rules = {
+    reqLength: function (v) { return v.length >= 8; },
+    reqNumber: function (v) { return /\d/.test(v); },
+    reqUpper: function (v) { return /[A-Z]/.test(v); }
+  };
+  function paint() {
+    Object.keys(rules).forEach(function (id) {
+      var li = document.getElementById(id);
+      if (li) li.setAttribute("data-ok", rules[id](pw.value) ? "1" : "0");
+    });
+  }
+  pw.addEventListener("input", paint);
+  paint();
+})();
+</script>
 </body>
 </html>

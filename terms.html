@@ -2,68 +2,135 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Terms of Use | FAEXXOR Pharmacy</title>
-<meta name="description" content="Terms of Use - FAEXXOR Pharmacy, Yola, Adamawa State, Nigeria.">
-<link rel="stylesheet" href="pages.css">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0284C7">
+<title>Terms of Use | FX PHARMARKET</title>
+<meta name="description" content="Terms of Use for FX PHARMARKET, Nigeria.">
+<!-- shared Light / Auto / Dark theme for the whole website -->
+<script src="theme.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --deep:#0284C7; --sky:#38BDF8; --green:#A7E8C0; --fresh:#86D9A7;
+    --page:#F5FAFF; --card:#FFFFFF; --tint:#EAF6FD; --text:#3b5b6e; --ink:#17435a; --head:#0284C7;
+    --line:rgba(56,189,248,.32); --glow1:rgba(167,232,192,.50); --glow2:rgba(56,189,248,.20);
+    --rose:#b64a4a; --rose-bg:#fdf1f1; --rose-line:#efc3c3;
+    --shadow:0 10px 34px rgba(2,132,199,.10), 0 2px 8px rgba(134,217,167,.18);
+    --shadow-up:0 22px 48px rgba(2,132,199,.20), 0 6px 14px rgba(134,217,167,.26);
+  }
+  html.fx-dark{
+    --page:#0a1822; --card:#112636; --tint:#153247; --text:#b7cddb; --ink:#e3f1f9; --head:#6ccdfb;
+    --line:rgba(56,189,248,.26); --glow1:rgba(134,217,167,.10); --glow2:rgba(56,189,248,.16);
+    --rose:#f0a3a3; --rose-bg:#2c1a1f; --rose-line:#5a2f37;
+    --shadow:0 10px 30px rgba(0,0,0,.40); --shadow-up:0 22px 48px rgba(0,0,0,.55);
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none !important}
+  html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+  body{margin:0;color:var(--text);font:1rem/1.65 Manrope,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased;
+       background:radial-gradient(760px 460px at 100% -4%,var(--glow1),transparent 62%),radial-gradient(800px 480px at -10% 6%,var(--glow2),transparent 62%),var(--page);
+       background-attachment:fixed}
+  a{color:var(--head);font-weight:700}
+  :focus-visible{outline:3px solid var(--sky);outline-offset:3px;border-radius:12px}
+  .top{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;padding-top:calc(10px + env(safe-area-inset-top,0px));
+       background:var(--card);background:color-mix(in srgb,var(--card) 84%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;color:var(--head);letter-spacing:.02em;text-decoration:none}
+  .mark{width:38px;height:38px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(135deg,var(--sky),var(--green))}
+  .mark svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2.6;stroke-linecap:round}
+  .pill-link{color:var(--head);background:var(--card);text-decoration:none;font-weight:800;font-size:.86rem;padding:9px 15px;border-radius:999px;border:1px solid var(--line);transition:transform .3s,box-shadow .3s}
+  .pill-link:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+  .foot{margin-top:30px;padding:22px 16px calc(26px + env(safe-area-inset-bottom,0px));text-align:center;border-top:1px solid var(--line);font-size:.86rem;
+        background:linear-gradient(180deg,transparent,rgba(167,232,192,.22))}
+  .foot nav{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;margin-bottom:8px}
+  .foot nav a{text-decoration:none;font-weight:700}
+  .foot b{color:var(--head);letter-spacing:.04em}
+  @media (prefers-reduced-motion:reduce){*{transition:none !important;animation:none !important}html{scroll-behavior:auto}}
+
+  main{max-width:760px;margin:0 auto;padding:22px 16px 10px}
+  .hero{position:relative;overflow:hidden;border-radius:30px;padding:26px 20px;margin-bottom:16px;border:1px solid var(--line);box-shadow:var(--shadow);
+        background:linear-gradient(135deg,rgba(56,189,248,.18),rgba(167,232,192,.40)),var(--card)}
+  html.fx-dark .hero{background:linear-gradient(135deg,rgba(56,189,248,.14),rgba(134,217,167,.10)),var(--card)}
+  .hero::after{content:"";position:absolute;right:-70px;top:-70px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(167,232,192,.55),transparent 70%);pointer-events:none}
+  .hero>*{position:relative;z-index:1}
+  .pill{display:inline-flex;align-items:center;gap:7px;padding:6px 13px;border-radius:999px;font-size:.76rem;font-weight:800;color:#2c5a46;background:rgba(167,232,192,.65)}
+  h1{margin:14px 0 6px;font-size:clamp(1.8rem,6.5vw,2.4rem);line-height:1.12;letter-spacing:-.02em;color:var(--head);font-weight:800}
+  .lead{margin:0;font-size:1rem}
+  .toc{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+  .toc a{text-decoration:none;font-weight:800;font-size:.8rem;padding:8px 13px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--head);transition:transform .3s,box-shadow .3s,background .3s}
+  .toc a:hover{transform:translateY(-2px);box-shadow:var(--shadow);background:var(--tint)}
+  .intro{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px 18px;margin-bottom:16px;box-shadow:var(--shadow);color:var(--ink);font-weight:600}
+  .clause{position:relative;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:18px 18px 16px 70px;margin-bottom:14px;box-shadow:var(--shadow);scroll-margin-top:90px;transition:box-shadow .4s,border-color .3s}
+  .clause:hover{box-shadow:var(--shadow-up);border-color:var(--sky)}
+  .clause .n{position:absolute;left:16px;top:16px;width:40px;height:40px;border-radius:14px;display:grid;place-items:center;font-weight:800;color:#fff;background:linear-gradient(135deg,var(--deep),var(--sky));box-shadow:0 8px 18px rgba(2,132,199,.30)}
+  .clause h2{margin:2px 0 6px;font-size:1.1rem;font-weight:800;color:var(--head)}
+  .clause p{margin:0 0 8px;font-size:.97rem}
+  .clause p:last-child{margin-bottom:0}
+  .clause ul{margin:6px 0 0;padding-left:18px}
+  .clause li{margin:3px 0}
+  .callout{margin-top:10px;padding:12px 14px;border-radius:16px;background:rgba(167,232,192,.28);border:1px solid var(--green);font-size:.92rem;color:var(--ink)}
+  html.fx-dark .callout{background:rgba(134,217,167,.10)}
+  .contact{border-radius:28px;padding:22px 18px;margin-top:20px;border:1px solid var(--line);box-shadow:var(--shadow-up);text-align:center;
+           background:linear-gradient(135deg,rgba(56,189,248,.20),rgba(167,232,192,.46)),var(--card)}
+  html.fx-dark .contact{background:linear-gradient(135deg,rgba(56,189,248,.14),rgba(134,217,167,.10)),var(--card)}
+  .contact h2{margin:0 0 6px;font-size:1.3rem;color:var(--head)}
+  .contact p{margin:0 0 12px}
+  .cbtns{display:grid;gap:10px;max-width:360px;margin:0 auto}
+  .btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;border-radius:16px;text-decoration:none;font-weight:800;transition:transform .3s,box-shadow .3s}
+  .btn:hover{transform:translateY(-2px)}
+  .btn.g{background:linear-gradient(120deg,var(--green),var(--fresh));color:#17435a;box-shadow:0 10px 24px rgba(134,217,167,.45)}
+  .btn.o{background:var(--card);color:var(--head);border:1.5px solid var(--sky)}
+  .sign{text-align:center;margin:20px 0 0;font-size:.9rem}
+  .sign b{display:block;color:var(--head);letter-spacing:.03em}
+  @media(max-width:480px){.clause{padding:16px 14px 14px 14px}.clause .n{position:static;margin-bottom:8px}}
+</style>
 </head>
-<body>
-<header class="ph"><a href="index.html">FAEXXOR Pharmacy</a></header>
-<main class="pm">
-<h1>Terms of Use</h1><p class="note">
-</section>
-</section>
+<!-- data-fx-own: this page styles its own dark mode -->
+<body data-fx-own="1">
+<header class="top">
+  <a class="brand" href="index.html"><span class="mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>FX PHARMARKET</a>
+  <a class="pill-link" href="index.html">Home</a>
+</header>
+<main>
+  <div class="hero">
+    <span class="pill">Effective date: 4 November 2026</span>
+    <h1>Terms of Use</h1>
+    <p class="lead">Please read these terms before you use FX PHARMARKET. They explain how our website, orders and prescriptions work.</p>
+  </div>
 
-FAEXXOR Pharmacy
+  <nav class="toc" aria-label="Sections">
+    <a href="#t1">Website</a><a href="#t2">Your details</a><a href="#t3">Medicines</a><a href="#t4">Orders &amp; payments</a><a href="#t5">Delivery &amp; refunds</a><a href="#t6">Medical disclaimer</a><a href="#t7">Privacy</a><a href="#t8">Changes</a><a href="#t9">Law</a>
+  </nav>
 
-By accessing or using the FAEXXOR Pharmacy website, you agree to the following terms:
+  <p class="intro">By accessing or using the FX PHARMARKET website, you agree to the following terms:</p>
+<section class="clause" id="t1"><span class="n">1</span><h2>Website Usage</h2><p>Our website allows customers to browse healthcare products, create accounts, place orders and submit prescriptions. You agree to use these services responsibly and lawfully.</p><p>By ordering from us you agree to give correct information and to use medicines as directed by a doctor or pharmacist.</p></section>
+<section class="clause" id="t2"><span class="n">2</span><h2>Customer Information</h2><p>Customers must provide accurate personal, contact and delivery information when registering or placing orders. You are responsible for keeping your account credentials secure.</p></section>
+<section class="clause" id="t3"><span class="n">3</span><h2>Medicines &amp; Prescriptions</h2><p>All medicines are subject to availability and applicable prescription requirements. Prescription uploads are reviewed by authorized pharmacy personnel before approval. Never use medicines without appropriate professional guidance.</p><p>Prescription-only medicines are sold only after our pharmacist reviews a valid prescription. We may reject a prescription we cannot verify.</p></section>
+<section class="clause" id="t4"><span class="n">4</span><h2>Orders &amp; Payments</h2><p>Orders are subject to confirmation, product availability and applicable payment requirements. Prices and stock can change without prior notice. An order is confirmed only when we accept it. FX PHARMARKET reserves the right to reject or cancel orders when necessary.</p><div class="callout"><strong>Payment methods.</strong> You may pay by Bank Transfer, Pay with OPay or Cash on Delivery, as shown at checkout. Cash on Delivery is a one-time offer for each customer account. An order is marked as paid only after we confirm your payment. Prescription quotations are paid by Bank Transfer or Pay with OPay.</div></section>
+<section class="clause" id="t5"><span class="n">5</span><h2>Delivery &amp; Refunds</h2><p>Delivery times may vary depending on location and product availability. Returns, cancellations and refunds are handled according to our policies and applicable Nigerian regulations. See our <a href="returns.html">Return &amp; refund policy</a>.</p></section>
+<section class="clause" id="t6"><span class="n">6</span><h2>Medical Disclaimer</h2><p>Information on this website is for general educational purposes and does not replace professional medical advice, diagnosis or treatment. Do not self-medicate. Speak to a pharmacist or doctor first.</p></section>
+<section class="clause" id="t7"><span class="n">7</span><h2>Privacy &amp; Security</h2><p>We respect your privacy and handle personal information in accordance with our <a href="privacy.html">Privacy Policy</a> and applicable Nigerian data protection laws.</p></section>
+<section class="clause" id="t8"><span class="n">8</span><h2>Changes to Terms</h2><p>FX PHARMARKET reserves the right to update these terms when necessary. Continued use of our website indicates acceptance of applicable updates.</p></section>
+<section class="clause" id="t9"><span class="n">9</span><h2>Governing Law</h2><p>These terms are governed by the laws of the Federal Republic of Nigeria.</p></section>
 
-1. Website Usage
-Our website allows customers to browse healthcare products, create accounts, place orders and submit prescriptions. You agree to use these services responsibly and lawfully.
+  <section class="contact" id="contact">
+    <h2>Contact Us</h2>
+    <p>For questions or assistance, please contact FX PHARMARKET through our official communication channels.</p>
+    <div class="cbtns">
+      <a class="btn g" href="https://wa.me/2349160556050" target="_blank" rel="noopener">WhatsApp 09160556050</a>
+      <a class="btn o" href="mailto:fxpharmarket@gmail.com">fxpharmarket@gmail.com</a>
+      <a class="btn o" href="contact.html">Contact page</a>
+    </div>
+  </section>
 
-2. Customer Information
-Customers must provide accurate personal, contact and delivery information when registering or placing orders. You are responsible for keeping your account credentials secure.
-
-3. Medicines & Prescriptions
-All medicines are subject to availability and applicable prescription requirements. Prescription uploads are reviewed by authorized pharmacy personnel before approval. Never use medicines without appropriate professional guidance.
-
-4. Orders & Payments
-Orders are subject to confirmation, product availability and applicable payment requirements. Prices may change without prior notice. FAEXXOR Pharmacy reserves the right to reject or cancel orders when necessary.
-
-5. Delivery & Refunds
-Delivery times may vary depending on location and product availability. Returns, cancellations and refunds are handled according to our policies and applicable Nigerian regulations.
-
-6. Medical Disclaimer
-Information on this website is for general educational purposes and does not replace professional medical advice, diagnosis or treatment.
-
-7. Privacy & Security
-We respect your privacy and handle personal information in accordance with our Privacy Policy and applicable Nigerian data protection laws.
-
-8. Changes to Terms
-FAEXXOR Pharmacy reserves the right to update these terms when necessary. Continued use of our website indicates acceptance of applicable updates.
-
-9. Governing Law
-These terms are governed by the laws of the Federal Republic of Nigeria.
-
-Contact Us
-
-For questions or assistance, please contact FAEXXOR Pharmacy through our official communication channels.
-
-FAEXXOR Pharmacy
-Your Health, Our Priority.
-
-Effective Date: 4 November 2026</p>
-<h2>Using this site</h2><p>By ordering from FAEXXOR Pharmacy you agree to give correct information and to use medicines as directed by a doctor or pharmacist.</p>
-<h2>Prescription medicines</h2><p>Prescription-only medicines are sold only after our pharmacist reviews a valid prescription. We may reject a prescription we cannot verify.</p>
-<h2>Prices and availability</h2><p>Prices and stock can change. An order is confirmed only when we accept it.</p>
-<h2>Payment</h2><p>You may pay by bank/OPay transfer, pay on delivery, or confirm by WhatsApp, as shown at checkout.</p>
-<h2>Medical disclaimer</h2><p>Information on this site is not medical advice. Do not self-medicate. Speak to a pharmacist or doctor first.</p>
-<h2>Contact</h2><p>09160556050 | faexxorpharm@gmail.com</p>
+  <p class="sign"><b>FX PHARMARKET</b>Your Health, Our Priority.</p>
 </main>
-<footer class="pf">
-<a href="about.html">About</a><a href="contact.html">Contact</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="returns.html">Returns</a>
-<p>&copy; 2026 FAEXXOR Pharmacy</p>
+<footer class="foot">
+  <nav aria-label="Footer">
+    <a href="about.html">About</a><a href="contact.html">Contact</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="returns.html">Returns</a>
+  </nav>
+  <b>FX PHARMARKET</b> &middot; Healthcare. Convenience. Trust.<br>&copy; 2026 FX PHARMARKET
 </footer>
-
 </body>
 </html>
