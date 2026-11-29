@@ -34,10 +34,10 @@
   var F = {};  // form inputs
   var CLOUD_NAME = "s8k7hpiy";
   var UPLOAD_PRESET = "FX products";
-  var imgMeta = { name: "", publicId: "", fresh: false };
   var uploading = false;
-  var MAX_EXTRA = 5;
-  var extras = []; // extra photo links for the medicine in the form
+  var MAX_EXTRA = 5;               // extra photos besides the main one
+  var MAX_PHOTOS = 1 + MAX_EXTRA;  // main photo + extras
+  var photos = [];                 // photos of the medicine in the form; the first one is the main photo
 
   /* ---------- helpers ---------- */
   function el(tag, cls, text) {
@@ -115,13 +115,13 @@
       ".fxp-stepper{display:flex;align-items:center;gap:6px}" +
       ".fxp-stepper .fxp-in{width:74px;text-align:center;margin:0;padding:9px 6px}" +
       ".fxp-step{width:40px;height:40px;border-radius:10px;border:0;background:#e6eef9;color:#0b4a9e;font-size:1.35rem;font-weight:800;cursor:pointer;line-height:1}" +
-      ".fxp-set{background:#fff;border-radius:12px;padding:12px 14px;margin-top:16px;box-shadow:0 2px 8px rgba(0,0,0,.06)}" +
+      ".fxp-set{background:#fff;border-radius:12px;padding:12px 14px;margin-top:16px;margin-bottom:96px;box-shadow:0 2px 8px rgba(0,0,0,.06)}" +
       ".fxp-set summary{cursor:pointer;font-weight:700;color:#0b4a9e}" +
       ".fxp-fab{position:fixed;right:16px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:50;border:0;border-radius:999px;padding:15px 20px;background:#1f9d55;color:#fff;font-weight:800;font-size:1rem;box-shadow:0 6px 18px rgba(0,0,0,.25);cursor:pointer;font-family:inherit}" +
       "@media(min-width:760px){.fxp-fab{bottom:24px}}" +
       ".fxp-modal{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(15,30,50,.55);z-index:1000;display:flex;align-items:flex-end;justify-content:center}" +
       ".fxp-modal[hidden]{display:none}" +
-      ".fxp-sheet{background:#fff;width:100%;max-width:560px;max-height:93vh;overflow-y:auto;border-radius:20px 20px 0 0;padding:16px 16px calc(22px + env(safe-area-inset-bottom,0px))}" +
+      ".fxp-sheet{background:#fff;width:100%;max-width:560px;max-height:94%;overflow-y:auto;-webkit-overflow-scrolling:touch;border-radius:20px 20px 0 0;padding:16px 16px calc(22px + env(safe-area-inset-bottom,0px))}" +
       "@media(min-width:760px){.fxp-modal{align-items:center}.fxp-sheet{border-radius:20px}}" +
       ".fxp-sheethead{display:flex;justify-content:space-between;align-items:center}" +
       ".fxp-sheethead h3{margin:0;font-size:1.15rem;color:#0b4a9e}" +
@@ -134,12 +134,14 @@
       ".fxp-xbox{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}" +
       ".fxp-xitem{position:relative;width:78px;height:78px}" +
       ".fxp-xitem img{width:78px;height:78px;object-fit:cover;border-radius:10px;background:#eef2f7}" +
+      ".fxp-xmain{position:absolute;left:0;right:0;bottom:0;background:rgba(11,74,158,.88);color:#fff;font-size:.66rem;font-weight:700;text-align:center;border-radius:0 0 10px 10px;padding:2px 0}" +
       ".fxp-xdel{position:absolute;top:-8px;right:-8px;width:28px;height:28px;border-radius:50%;border:0;background:#a12a35;color:#fff;font-weight:800;cursor:pointer;line-height:1}";
     document.head.appendChild(s);
   }
 
   /* ---------- screen ---------- */
   function build() {
+    if (ui.modal && ui.modal.parentNode) ui.modal.parentNode.removeChild(ui.modal);
     host.innerHTML = "";
     addStyles();
 
@@ -227,34 +229,18 @@
 field(two3, "wholesalePrice", "Supplier price per piece (\u20A6)", "number", { min: "0", step: "any", inputmode: "decimal" });
 field(two3, "wholesaleMinQty", "Supplier minimum qty", "number", { min: "2", step: "1", inputmode: "numeric" });
 sheet.appendChild(two3);
-        sheet.appendChild(el("label", "fxp-lab", "Photo (tap to choose from your phone)"));
+    sheet.appendChild(el("label", "fxp-lab", "Photos (choose from your phone gallery, you can pick many; up to " + MAX_PHOTOS + ")"));
     ui.file = el("input", "fxp-in");
     ui.file.type = "file";
+    ui.file.multiple = true;
     ui.file.accept = "image/jpeg,image/png,image/webp";
-    ui.file.addEventListener("change", function () { uploadPhoto(ui.file.files[0]); });
+    ui.file.addEventListener("change", function () { uploadPhotos(ui.file.files); });
     sheet.appendChild(ui.file);
     ui.upNote = el("p", "fxp-hint");
     sheet.appendChild(ui.upNote);
-    field(sheet, "image", "Image link * (filled automatically after upload)", "text", { maxlength: 300, autocapitalize: "none" });
-    ui.imgNote = el("p", "fxp-hint");
-    sheet.appendChild(ui.imgNote);
-    ui.prev = el("img", "fxp-prev");
-    ui.prev.alt = "Image preview";
-    sheet.appendChild(ui.prev);
-    F.image.addEventListener("change", checkImage);
-    F.image.addEventListener("input", function () { imgMeta = { name: "", publicId: "", fresh: false }; });
-
-    sheet.appendChild(el("label", "fxp-lab", "More photos (optional, up to " + MAX_EXTRA + ")"));
-    ui.extraFile = el("input", "fxp-in");
-    ui.extraFile.type = "file";
-    ui.extraFile.multiple = true;
-    ui.extraFile.accept = "image/jpeg,image/png,image/webp";
-    ui.extraFile.addEventListener("change", function () { uploadExtras(ui.extraFile.files); });
-    sheet.appendChild(ui.extraFile);
-    ui.extraNote = el("p", "fxp-hint");
-    sheet.appendChild(ui.extraNote);
-    ui.extraBox = el("div", "fxp-xbox");
-    sheet.appendChild(ui.extraBox);
+    ui.photoBox = el("div", "fxp-xbox");
+    sheet.appendChild(ui.photoBox);
+    sheet.appendChild(el("p", "fxp-hint", "New photos are added to the ones already here. A photo is removed only when you tap its red \u2715. The first photo is the main one."));
 
     field(sheet, "manufacturer", "Manufacturer", "text", { maxlength: 100 });
     var two2 = el("div", "fxp-two");
@@ -298,127 +284,94 @@ sheet.appendChild(two3);
     r.appendChild(button("Cancel", "", closeForm));
     sheet.appendChild(r);
 
-    host.appendChild(ui.modal);
+    document.body.appendChild(ui.modal); // on <body> so the header / bottom bar cannot cover the form
   }
-  function renderExtras() {
-    if (!ui.extraBox) return;
-    ui.extraBox.innerHTML = "";
-    extras.forEach(function (url, i) {
+  function renderPhotos() {
+    if (!ui.photoBox) return;
+    ui.photoBox.innerHTML = "";
+    photos.forEach(function (ph, i) {
       var w = el("div", "fxp-xitem");
       var im = el("img");
       im.alt = "";
-      im.src = url;
+      im.src = ph.url;
       w.appendChild(im);
+      if (i === 0) w.appendChild(el("div", "fxp-xmain", "Main"));
       var x = el("button", "fxp-xdel", "\u2715");
       x.type = "button";
       x.setAttribute("aria-label", "Remove this photo");
-      x.addEventListener("click", function () { extras.splice(i, 1); renderExtras(); });
+      x.addEventListener("click", function () { photos.splice(i, 1); renderPhotos(); });
       w.appendChild(x);
-      ui.extraBox.appendChild(w);
+      ui.photoBox.appendChild(w);
     });
+    ui.upNote.textContent = photos.length + " of " + MAX_PHOTOS + " photos";
   }
 
-  async function uploadExtras(fileList) {
+  async function cloudUpload(file) {
+    var fd = new FormData();
+    fd.append("file", file);
+    fd.append("upload_preset", UPLOAD_PRESET);
+    var res = await fetch("https://api.cloudinary.com/v1_1/" + CLOUD_NAME + "/image/upload", { method: "POST", body: fd });
+    var data = await res.json();
+    if (!res.ok) throw new Error((data.error && data.error.message) || "Upload failed");
+    return data;
+  }
+
+  // New photos are ADDED to the list. Nothing is ever replaced or removed here.
+  async function uploadPhotos(fileList) {
     var files = Array.prototype.slice.call(fileList || []);
-    ui.extraFile.value = "";
+    ui.file.value = "";
     if (!files.length) return;
-    var room = MAX_EXTRA - extras.length;
-    if (room <= 0) { say("You already have " + MAX_EXTRA + " extra photos. Remove one first.", false); return; }
+    var room = MAX_PHOTOS - photos.length;
+    if (room <= 0) { say("You already have " + MAX_PHOTOS + " photos. Remove one first.", false); return; }
     if (files.length > room) { say("Only " + room + " more photo(s) allowed. The rest were skipped.", false); files = files.slice(0, room); }
     uploading = true;
     ui.saveBtn.disabled = true;
     var done = 0, failed = 0;
     for (var i = 0; i < files.length; i++) {
       var f = files[i];
-      ui.extraNote.textContent = "Uploading photo " + (i + 1) + " of " + files.length + "...";
+      ui.upNote.textContent = "Uploading photo " + (i + 1) + " of " + files.length + "...";
       if (!/^image\/(jpeg|png|webp)$/.test(f.type) || f.size > 10 * 1024 * 1024) { failed++; continue; }
       try {
-        var fd = new FormData();
-        fd.append("file", f);
-        fd.append("upload_preset", UPLOAD_PRESET);
-        var res = await fetch("https://api.cloudinary.com/v1_1/" + CLOUD_NAME + "/image/upload", { method: "POST", body: fd });
-        var data = await res.json();
-        if (!res.ok) throw new Error((data.error && data.error.message) || "Upload failed");
-        extras.push(data.secure_url);
+        var data = await cloudUpload(f);
+        photos.push({ url: data.secure_url, publicId: data.public_id, name: f.name.slice(0, 100), fresh: true });
         done++;
-        renderExtras();
+        renderPhotos();
       } catch (e) {
         console.error(e);
         failed++;
       }
     }
-    ui.extraNote.textContent = done + " photo(s) added" + (failed ? ", " + failed + " failed (use JPG, PNG or WEBP under 10 MB)" : "") + ". Now tap Save medicine.";
+    renderPhotos();
+    ui.upNote.textContent = photos.length + " of " + MAX_PHOTOS + " photos. " + done + " added" + (failed ? ", " + failed + " failed (use JPG, PNG or WEBP under 10 MB)" : "") + ". Now tap Save medicine.";
     uploading = false;
     ui.saveBtn.disabled = false;
-  }
-
-    async function uploadPhoto(file) {
-    if (!file) return;
-    if (!/^image\/(jpeg|png|webp)$/.test(file.type)) { say("Choose a JPG, PNG or WEBP photo.", false); return; }
-    if (file.size > 10 * 1024 * 1024) { say("Photo is too big (maximum 10 MB).", false); return; }
-    uploading = true;
-    ui.saveBtn.disabled = true;
-    ui.upNote.textContent = "Uploading photo...";
-    try {
-      var fd = new FormData();
-      fd.append("file", file);
-      fd.append("upload_preset", UPLOAD_PRESET);
-      var res = await fetch("https://api.cloudinary.com/v1_1/" + CLOUD_NAME + "/image/upload", { method: "POST", body: fd });
-      var data = await res.json();
-      if (!res.ok) throw new Error((data.error && data.error.message) || "Upload failed");
-      F.image.value = data.secure_url;
-      imgMeta = { name: file.name.slice(0, 100), publicId: data.public_id, fresh: true };
-      ui.upNote.textContent = "Photo uploaded. Now tap Save medicine.";
-      checkImage();
-    } catch (e) {
-      console.error(e);
-      ui.upNote.textContent = "Upload failed: " + (e.message || e);
-    }
-    uploading = false;
-    ui.saveBtn.disabled = false;
-    }
-
-  function checkImage() {
-    var path = F.image.value.trim();
-    ui.prev.style.display = "none";
-    if (!path) { ui.imgNote.textContent = ""; return; }
-    if (!IMG_RE.test(path)) {
-      ui.imgNote.textContent = "Path format is not valid. Example: images/paracetamol.jpg (lowercase extension).";
-      return;
-    }
-    ui.imgNote.textContent = "Checking image...";
-    var probe = new Image();
-    probe.onload = function () {
-      ui.imgNote.textContent = "Image found on the website.";
-      ui.prev.src = path;
-      ui.prev.style.display = "block";
-    };
-    probe.onerror = function () {
-      ui.imgNote.textContent = "Image not found on the live website yet. Add the file to the images folder and deploy it before customers will see it.";
-    };
-    probe.src = path;
   }
 
   function openForm(p) {
     editingId = p ? p.id : null;
     ui.formTitle.textContent = p ? "Edit medicine" : "Add medicine";
     ui.formMsg.hidden = true;
-    ["name", "variantLabel", "manufacturer", "strength", "dosageForm", "category", "price", "stockQuantity", "wholesalePrice", "wholesaleMinQty", "image", "description",
+    ["name", "variantLabel", "manufacturer", "strength", "dosageForm", "category", "price", "stockQuantity", "wholesalePrice", "wholesaleMinQty", "description",
       "genericName", "packSize", "nafdacNumber", "expiryDate", "directions", "warnings", "storage"]
       .forEach(function (k) { F[k].value = p && typeof p[k] === "string" ? p[k] : (p && typeof p[k] === "number" ? p[k] : ""); });
     F.prescriptionRequired.value = p && typeof p.prescriptionRequired === "boolean" ? String(p.prescriptionRequired) : "";
     F.active.value = p && p.active === false ? "false" : "true";
-        imgMeta = { name: (p && p.imageName) || "", publicId: (p && p.imagePublicId) || "", fresh: false };
     ui.file.value = "";
-    ui.upNote.textContent = "";
-    extras = (p && Array.isArray(p.extraImages)) ? p.extraImages.filter(function (u) { return typeof u === "string"; }).slice(0, MAX_EXTRA) : [];
-    ui.extraFile.value = "";
-    ui.extraNote.textContent = "";
-    renderExtras();
+    photos = [];
+    if (p) {
+      if (typeof p.image === "string" && p.image) {
+        photos.push({ url: p.image, publicId: p.imagePublicId || "", name: p.imageName || "", fresh: false });
+      }
+      if (Array.isArray(p.extraImages)) {
+        p.extraImages.filter(function (u) { return typeof u === "string" && u; }).slice(0, MAX_EXTRA).forEach(function (u) {
+          photos.push({ url: u, publicId: "", name: "", fresh: false });
+        });
+      }
+    }
+    renderPhotos();
     ui.modal.hidden = false;
     document.body.style.overflow = "hidden";
     ui.modal.firstChild.scrollTop = 0;
-    checkImage();
   }
   function closeForm() {
     editingId = null;
@@ -462,14 +415,12 @@ if (wps !== "" || wqs !== "") {
   d.wholesaleMinQty = wq;
 }
 
-    d.image = t("image");
-    if (!IMG_RE.test(d.image)) {
-      errs.push("Image path must look like images/name.jpg (extension in lowercase: jpg, jpeg, png or webp; no other folders).");
-    }
-
-    if (extras.length > MAX_EXTRA) errs.push("You can add up to " + MAX_EXTRA + " extra photos.");
-    extras.forEach(function (u) { if (!IMG_RE.test(u)) errs.push("One extra photo link is not valid. Remove it and upload it again."); });
-    d.extraImages = extras.slice(0, MAX_EXTRA);
+    if (!photos.length) errs.push("Add at least one photo.");
+    if (photos.length > MAX_PHOTOS) errs.push("You can have up to " + MAX_PHOTOS + " photos.");
+    if (photos.some(function (ph) { return !IMG_RE.test(ph.url); })) errs.push("One photo link is not valid. Remove it and upload it again.");
+    d.image = photos.length ? photos[0].url : "";
+    d.extraImages = photos.slice(1, MAX_PHOTOS).map(function (ph) { return ph.url; });
+    d.main = photos.length ? photos[0] : null;
 
     var caps = { variantLabel: 60, manufacturer: 100, strength: 60, dosageForm: 60, description: 1000,
       genericName: 120, packSize: 60, nafdacNumber: 40, expiryDate: 20, directions: 1000, warnings: 1000, storage: 300 };
@@ -513,7 +464,7 @@ if (wps !== "" || wqs !== "") {
 upd.wholesaleMinQty = d.wholesaleMinQty !== undefined ? d.wholesaleMinQty : DEL();
         upd.prescriptionRequired = d.prescriptionRequired !== undefined ? d.prescriptionRequired : DEL();
         upd.extraImages = d.extraImages.length ? d.extraImages : DEL();
-                if (imgMeta.publicId) { upd.imageName = imgMeta.name; upd.imagePublicId = imgMeta.publicId; if (imgMeta.fresh) upd.imageUploadedAt = TS(); }
+        if (d.main && d.main.publicId) { upd.imageName = d.main.name; upd.imagePublicId = d.main.publicId; if (d.main.fresh) upd.imageUploadedAt = TS(); }
         else { upd.imageName = DEL(); upd.imagePublicId = DEL(); upd.imageUploadedAt = DEL(); }
         await fdb.collection("products").doc(editingId).update(upd);
         say(d.name + " updated.", true);
@@ -527,7 +478,7 @@ upd.wholesaleMinQty = d.wholesaleMinQty !== undefined ? d.wholesaleMinQty : DEL(
         if (d.wholesalePrice !== undefined) { doc.wholesalePrice = d.wholesalePrice; doc.wholesaleMinQty = d.wholesaleMinQty; }
         if (d.prescriptionRequired !== undefined) doc.prescriptionRequired = d.prescriptionRequired;
         if (d.extraImages.length) doc.extraImages = d.extraImages;
-                if (imgMeta.publicId) { doc.imageName = imgMeta.name; doc.imagePublicId = imgMeta.publicId; doc.imageUploadedAt = TS(); }
+        if (d.main && d.main.publicId) { doc.imageName = d.main.name; doc.imagePublicId = d.main.publicId; doc.imageUploadedAt = TS(); }
         await fdb.collection("products").add(doc);
         say(d.name + " added.", true);
       }
@@ -732,6 +683,7 @@ upd.wholesaleMinQty = d.wholesaleMinQty !== undefined ? d.wholesaleMinQty : DEL(
     if (unsubProducts) { unsubProducts(); unsubProducts = null; }
     if (unsubSettings) { unsubSettings(); unsubSettings = null; }
     if (ui.toast) { ui.toast.remove(); ui.toast = null; }
+    if (ui.modal) { ui.modal.remove(); ui.modal = null; }
     document.body.style.overflow = "";
     started = false;
     host.innerHTML = "";
