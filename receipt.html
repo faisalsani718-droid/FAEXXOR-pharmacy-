@@ -8,172 +8,497 @@
   <style>
     * { box-sizing: border-box; }
     [hidden] { display: none !important; }
-    :root { --sky: #0a8fd1; --sky-dark: #076fa3; --green: #1f9d55; --green-soft: #eafaf0; --green-line: #8fdcae; --ink: #111; --mute: #5b6b7a; --line: #dbe9f3; }
-    body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background: #eef4f9; color: var(--ink);
-           padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
-    header { background: linear-gradient(90deg, #0b4a9e, #0a8fd1); color: #fff; padding: 14px 16px; padding-top: calc(14px + env(safe-area-inset-top, 0px));
-             display: flex; align-items: center; gap: 12px; position: sticky; top: 0; z-index: 20; }
-    header a { color: #0b4a9e; background: #fff; text-decoration: none; font-weight: 700; padding: 9px 14px; border-radius: 10px; font-size: .9rem; white-space: nowrap; }
-    header h1 { margin: 0; font-size: 1.05rem; }
-    main { max-width: 640px; margin: 0 auto; padding: 14px; }
 
-    .state { text-align: center; background: #fff; border-radius: 16px; padding: 34px 16px; color: var(--mute); }
-    .state h2 { color: var(--ink); margin: 0 0 8px; font-size: 1.15rem; }
-    .state a { display: inline-block; margin-top: 12px; background: var(--sky); color: #fff; text-decoration: none; padding: 11px 20px; border-radius: 10px; font-weight: 700; }
+    :root{
+      --sky:#0a8fd1;
+      --sky-dark:#076fa3;
+      --sky-deep:#0b4a9e;
+      --sky-soft:#eaf6fd;
+      --green:#1f9d55;
+      --green-dark:#137a3d;
+      --green-soft:#eefaf2;
+      --green-line:#b7e8cb;
+      --ink:#0f1b26;
+      --ink-2:#243544;
+      --mute:#64748b;
+      --line:#e4eef7;
+      --bg:#f2f6fa;
+      --shadow: 0 12px 34px rgba(11,74,158,.09), 0 2px 8px rgba(11,74,158,.05);
+      --radius:22px;
+    }
 
-    /* ---------- the receipt itself ---------- */
-    #receipt { background: #fff; border-radius: 16px; overflow: hidden; box-shadow: 0 6px 24px rgba(10,143,209,.15); border: 1px solid var(--line); }
-    .rtop { padding: 20px 20px 14px; text-align: center; border-bottom: 4px solid var(--sky); }
-    .rtop img { height: 70px; width: auto; max-width: 70%; display: block; margin: 0 auto 6px; }
-    .brand { margin: 0; font-size: 1.5rem; font-weight: 800; letter-spacing: .06em; color: var(--sky); }
-    .rtitle { margin: 10px 0 0; font-size: .95rem; font-weight: 800; letter-spacing: .12em; color: var(--ink); }
-    .rbody { padding: 16px 14px 6px; }
-    .sec { margin: 0 0 6px; font-size: .78rem; font-weight: 800; letter-spacing: .1em; color: var(--sky); text-transform: uppercase; }
-    .grid { display: grid; gap: 0; margin-bottom: 14px; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
-    .kv { display: flex; justify-content: space-between; gap: 14px; padding: 9px 12px; font-size: .92rem; border-bottom: 1px solid var(--line); }
-    .kv:last-child { border-bottom: 0; }
-    .kv span:first-child { color: var(--mute); flex: none; }
-    .kv span:last-child { font-weight: 600; text-align: right; word-break: break-word; }
+    html, body { margin: 0; }
 
-    .items { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; margin-bottom: 14px; }
-    .ih, .ir { display: grid; grid-template-columns: 1fr 26px 62px 72px; gap: 4px; padding: 9px 10px; font-size: .8rem; align-items: start; }
-    .ih { background: #eaf6fd; color: var(--sky-dark); font-weight: 800; font-size: .74rem; letter-spacing: .04em; text-transform: uppercase; }
-    .ir { border-top: 1px solid var(--line); }
-    .ir .n { font-weight: 600; word-break: break-word; }
-    .ir .r, .ih .r { text-align: right; }
-    .ir .c, .ih .c { text-align: center; }
+    body{
+      font-family: "Inter", "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: radial-gradient(1100px 520px at 50% -220px, #ffffff 0%, var(--bg) 62%), var(--bg);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      padding-bottom: calc(30px + env(safe-area-inset-bottom, 0px));
+    }
 
-    .totals { margin-bottom: 14px; }
-    .trow { display: flex; justify-content: space-between; gap: 12px; padding: 6px 2px; font-size: .94rem; }
-    .trow.note span:last-child { color: var(--mute); font-size: .85rem; text-align: right; }
-    .grand { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; padding: 12px 14px; border-radius: 12px; background: var(--sky); color: #fff; font-weight: 800; }
-    .grand span:last-child { font-size: 1.3rem; }
+    /* ---------------- top bar ---------------- */
+    .topbar{
+      position: sticky; top: 0; z-index: 30;
+      display: flex; align-items: center; gap: 10px;
+      padding: 12px 14px;
+      padding-top: calc(12px + env(safe-area-inset-top, 0px));
+      background: rgba(255,255,255,.86);
+      -webkit-backdrop-filter: saturate(180%) blur(14px);
+      backdrop-filter: saturate(180%) blur(14px);
+      border-bottom: 1px solid var(--line);
+    }
+    .topbar .back{
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--sky-soft); color: var(--sky-dark);
+      border: 1px solid rgba(10,143,209,.14);
+      text-decoration: none; font-weight: 800; font-size: .82rem;
+      padding: 9px 13px; border-radius: 11px; white-space: nowrap;
+      transition: transform .15s ease, background .15s ease;
+    }
+    .topbar .back:active{ transform: scale(.96); }
+    .topbar h1{
+      flex: 1; margin: 0; text-align: center;
+      font-size: .98rem; font-weight: 800; letter-spacing: -.01em; color: var(--ink);
+    }
+    .topbar .ghost{
+      border: 1px solid var(--line); background: #fff; color: var(--ink-2);
+      font: inherit; font-size: .8rem; font-weight: 800;
+      padding: 9px 13px; border-radius: 11px; cursor: pointer;
+      transition: transform .15s ease, background .15s ease;
+    }
+    .topbar .ghost:active{ transform: scale(.96); background: var(--sky-soft); }
 
-    .chip { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: .78rem; font-weight: 800; letter-spacing: .02em; }
-    .chip.paid { background: #d6f5e3; color: #137a3d; }
-    .chip.wait { background: #fff3cd; color: #8a6200; }
-    .chip.cod  { background: #e3f1fb; color: var(--sky-dark); }
-    .chip.st   { background: #eef2f6; color: #2b3a47; }
-    .chip.bad  { background: #fde0e0; color: #b3261e; }
-    .notice { margin: 0 0 14px; padding: 10px 12px; border-radius: 10px; background: #fff8e1; border-left: 4px solid #f0b429; font-size: .86rem; line-height: 1.45; color: #5b4300; }
+    main{
+      max-width: 680px; margin: 0 auto;
+      padding: 16px 14px 8px;
+    }
 
-    .thanks { margin: 6px 0 0; padding: 22px 20px 20px; background: var(--green-soft); border-top: 3px solid var(--green-line); text-align: center; }
-    .thanks h2 { margin: 0 0 10px; font-size: 1.12rem; line-height: 1.3; color: var(--sky-dark); }
-    .thanks p { margin: 0 0 9px; font-size: .92rem; line-height: 1.5; color: #111; }
-    .thanks .lead { font-weight: 700; color: var(--green); }
-    .thanks .tag { margin-top: 14px; font-weight: 800; letter-spacing: .08em; color: var(--sky-dark); font-size: .9rem; }
-    .thanks .site { margin-top: 10px; font-size: .86rem; color: var(--sky-dark); font-weight: 700; word-break: break-all; }
+    /* ---------------- state card ---------------- */
+    .state{
+      background: #fff; border: 1px solid var(--line); border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 46px 22px; text-align: center; color: var(--mute);
+    }
+    .state h2{ margin: 0 0 8px; font-size: 1.08rem; font-weight: 800; color: var(--ink); }
+    .state p{ margin: 0; font-size: .92rem; line-height: 1.55; }
+    .state a{
+      display: inline-block; margin-top: 18px;
+      background: linear-gradient(135deg, var(--sky), var(--sky-dark));
+      color: #fff; text-decoration: none; font-weight: 800; font-size: .9rem;
+      padding: 12px 24px; border-radius: 12px;
+      box-shadow: 0 8px 20px rgba(10,143,209,.28);
+    }
 
-    /* ---------- buttons ---------- */
-    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
-    .actions button { border: 0; border-radius: 12px; padding: 14px 10px; font-size: .95rem; font-weight: 800; cursor: pointer; font-family: inherit; background: var(--sky); color: #fff; }
-    .actions button.alt { background: #e3f1fb; color: var(--sky-dark); }
-    .actions button.green { background: var(--green); }
-    .actions button:disabled { opacity: .55; cursor: wait; }
-    .toast { position: fixed; left: 12px; right: 12px; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); max-width: 460px; margin: 0 auto; z-index: 50;
-             background: #223; color: #fff; padding: 12px 14px; border-radius: 12px; font-weight: 600; font-size: .9rem; box-shadow: 0 6px 20px rgba(0,0,0,.3); }
+    /* ---------------- receipt shell ---------------- */
+    .receipt{
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .accent{
+      height: 6px;
+      background: linear-gradient(90deg, var(--sky-deep) 0%, var(--sky) 52%, var(--green) 100%);
+    }
 
-    /* ---------- A4 · one page ---------- */
+    /* ---------------- header block ---------------- */
+    .rtop{
+      padding: 26px 20px 20px;
+      text-align: center;
+      background: linear-gradient(180deg, #fbfdff 0%, #ffffff 100%);
+      border-bottom: 1px solid var(--line);
+    }
+    .rtop img{
+      display: block; height: 64px; width: auto; max-width: 62%;
+      object-fit: contain; margin: 0 auto 12px;
+    }
+    .brand{
+      margin: 0; font-size: 1.3rem; font-weight: 800;
+      letter-spacing: .22em; text-transform: uppercase;
+      color: var(--sky-deep);
+    }
+    .tagline{
+      margin: 7px 0 0; font-size: .68rem; font-weight: 700;
+      letter-spacing: .18em; text-transform: uppercase; color: var(--mute);
+    }
+    .rtitle{
+      display: inline-block; margin: 18px 0 0;
+      padding: 7px 16px; border-radius: 999px;
+      background: var(--sky-soft); color: var(--sky-dark);
+      font-size: .66rem; font-weight: 800; letter-spacing: .18em; text-transform: uppercase;
+    }
+    .topstatus{ margin-top: 14px; }
+
+    /* ---------------- body ---------------- */
+    .rbody{ padding: 4px 18px 6px; }
+
+    .sec{
+      display: flex; align-items: center; gap: 10px;
+      margin: 22px 0 10px;
+      font-size: .68rem; font-weight: 800;
+      letter-spacing: .16em; text-transform: uppercase;
+      color: var(--sky-dark);
+    }
+    .sec::after{
+      content: ""; flex: 1; height: 1px;
+      background: linear-gradient(90deg, var(--line), rgba(228,238,247,0));
+    }
+    .sec .count{
+      background: var(--sky-soft); color: var(--sky-dark);
+      padding: 3px 9px; border-radius: 999px;
+      font-size: .62rem; letter-spacing: .08em;
+    }
+
+    /* meta rows */
+    .meta{
+      border: 1px solid var(--line); border-radius: 14px;
+      overflow: hidden; background: #fbfdff;
+    }
+    .kv{
+      display: flex; justify-content: space-between; gap: 14px;
+      padding: 11px 14px; font-size: .88rem;
+      border-bottom: 1px solid var(--line);
+    }
+    .kv:last-child{ border-bottom: 0; }
+    .kv .k{ color: var(--mute); font-weight: 600; flex: none; }
+    .kv .v{ font-weight: 700; text-align: right; word-break: break-word; }
+
+    /* field grid (customer / payment) */
+    .cgrid{
+      display: grid; gap: 10px;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    }
+    .field{
+      background: #fbfdff; border: 1px solid var(--line);
+      border-radius: 14px; padding: 11px 14px;
+      min-width: 0;
+    }
+    .field.full{ grid-column: 1 / -1; }
+    .field .k{
+      display: block;
+      font-size: .64rem; font-weight: 800; letter-spacing: .12em;
+      text-transform: uppercase; color: var(--mute);
+    }
+    .field .v{
+      display: block; margin-top: 4px;
+      font-size: .94rem; font-weight: 700; line-height: 1.4;
+      word-break: break-word; color: var(--ink);
+    }
+
+    /* ---------------- items ---------------- */
+    .items{
+      border: 1px solid var(--line); border-radius: 16px;
+      overflow: hidden; background: #fff;
+    }
+    .ir{
+      display: grid;
+      grid-template-columns: 46px minmax(0, 1fr) auto;
+      gap: 12px; align-items: center;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+    }
+    .ir:last-child{ border-bottom: 0; }
+    .ithumb{
+      width: 46px; height: 46px; border-radius: 12px;
+      background: var(--sky-soft); border: 1px solid var(--line);
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden; flex: none;
+    }
+    .ithumb img{ width: 100%; height: 100%; object-fit: cover; display: block; }
+    .ithumb.ph svg{ width: 22px; height: 22px; color: var(--sky); opacity: .6; }
+    .imain{ min-width: 0; }
+    .iname{
+      margin: 0; font-size: .91rem; font-weight: 700;
+      line-height: 1.35; color: var(--ink); word-break: break-word;
+    }
+    .imeta{
+      margin: 3px 0 0; font-size: .75rem;
+      color: var(--mute); font-weight: 600;
+    }
+    .itotal{
+      font-size: .94rem; font-weight: 800;
+      color: var(--ink); white-space: nowrap;
+    }
+    .iempty{
+      padding: 18px 14px; text-align: center;
+      font-size: .85rem; color: var(--mute);
+    }
+
+    /* ---------------- summary ---------------- */
+    .sum{
+      border: 1px solid var(--line); border-radius: 16px;
+      background: #fbfdff; padding: 6px 14px; overflow: hidden;
+    }
+    .srow{
+      display: flex; justify-content: space-between; gap: 12px;
+      padding: 9px 0; font-size: .91rem;
+    }
+    .srow .k{ color: var(--mute); font-weight: 600; }
+    .srow .v{ font-weight: 700; text-align: right; }
+    .srow .v.due{ color: #b45309; }
+    .srow.note{ font-size: .76rem; color: var(--mute); padding-top: 0; }
+    .srow.note span:last-child{ flex: 1; text-align: right; line-height: 1.45; }
+
+    .grand{
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      margin: 8px -14px 6px; padding: 15px 16px;
+      background: linear-gradient(135deg, var(--sky) 0%, var(--sky-dark) 58%, var(--sky-deep) 100%);
+      color: #fff;
+    }
+    .grand .k{
+      font-size: .66rem; font-weight: 800;
+      letter-spacing: .18em; text-transform: uppercase; opacity: .92;
+    }
+    .grand .v{
+      font-size: 1.42rem; font-weight: 800; letter-spacing: -.01em;
+      line-height: 1;
+    }
+
+    /* ---------------- notice ---------------- */
+    .notice{
+      margin: 14px 0 4px; padding: 12px 14px;
+      border-radius: 12px;
+      background: #fff8e6; border: 1px solid #f6e2ac;
+      border-left: 4px solid #f0b429;
+      font-size: .84rem; line-height: 1.5; color: #6b4e00;
+    }
+
+    /* ---------------- chips ---------------- */
+    .chip{
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 14px; border-radius: 999px;
+      font-size: .77rem; font-weight: 800; letter-spacing: .02em;
+      line-height: 1.2;
+    }
+    .chip.paid{ background: #dcf7e7; color: #0f7a3d; box-shadow: inset 0 0 0 1px #a9e6c3; }
+    .chip.wait{ background: #fff4d6; color: #8a6200; box-shadow: inset 0 0 0 1px #f2dda0; }
+    .chip.cod { background: var(--sky-soft); color: var(--sky-dark); box-shadow: inset 0 0 0 1px #b9e0f7; }
+    .chip.st  { background: #eef3f8; color: #2b3a47; box-shadow: inset 0 0 0 1px #dbe6ef; }
+    .chip.bad { background: #fde3e3; color: #b3261e; box-shadow: inset 0 0 0 1px #f5c2c0; }
+
+    /* ---------------- trust footer ---------------- */
+    .thanks{
+      margin-top: 6px; padding: 28px 22px 26px;
+      text-align: center;
+      background: linear-gradient(180deg, #f7fdfa 0%, var(--green-soft) 100%);
+      border-top: 1px solid var(--green-line);
+    }
+    .thanks .tick{
+      width: 44px; height: 44px; border-radius: 50%;
+      margin: 0 auto 14px;
+      display: flex; align-items: center; justify-content: center;
+      background: #fff; color: var(--green);
+      border: 1px solid var(--green-line);
+      box-shadow: 0 8px 18px rgba(31,157,85,.16);
+    }
+    .thanks .tick svg{ width: 22px; height: 22px; }
+    .thanks h2{
+      margin: 0 0 8px; font-size: 1.02rem; font-weight: 800;
+      letter-spacing: -.01em; color: var(--ink); line-height: 1.35;
+    }
+    .thanks p{
+      margin: 0 0 8px; font-size: .89rem; line-height: 1.55; color: #33475a;
+    }
+    .thanks .tag{
+      margin: 16px 0 0; font-size: .68rem; font-weight: 800;
+      letter-spacing: .2em; text-transform: uppercase; color: var(--green-dark);
+    }
+    .thanks .site{
+      margin: 10px 0 0; font-size: .9rem; font-weight: 800; color: var(--sky-dark);
+      word-break: break-all;
+    }
+    .thanks .support{
+      margin-top: 16px; padding-top: 14px;
+      border-top: 1px dashed var(--green-line);
+      font-size: .79rem; line-height: 1.55; color: #4a6070;
+    }
+    .thanks .support b{ color: var(--sky-dark); font-weight: 800; }
+
+    /* ---------------- actions ---------------- */
+    .actions{
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+      margin-top: 16px;
+    }
+    .actions button{
+      border: 0; border-radius: 14px; padding: 15px 12px;
+      font: inherit; font-size: .87rem; font-weight: 800;
+      cursor: pointer; color: #fff;
+      transition: transform .12s ease, box-shadow .2s ease, opacity .2s ease;
+    }
+    .actions button:active{ transform: scale(.985); }
+    .actions button.primary{
+      background: linear-gradient(135deg, var(--sky), var(--sky-dark));
+      box-shadow: 0 10px 22px rgba(10,143,209,.28);
+    }
+    .actions button.green{
+      background: linear-gradient(135deg, #24b364, var(--green));
+      box-shadow: 0 10px 22px rgba(31,157,85,.24);
+    }
+    .actions button.alt{
+      background: #fff; color: var(--ink-2);
+      border: 1px solid var(--line);
+      box-shadow: 0 2px 8px rgba(11,74,158,.05);
+    }
+    .actions button:disabled{ opacity: .55; cursor: wait; }
+    @media (min-width: 620px){
+      .actions{ grid-template-columns: repeat(4, 1fr); }
+    }
+
+    /* ---------------- toast ---------------- */
+    .toast{
+      position: fixed; left: 12px; right: 12px;
+      bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+      max-width: 460px; margin: 0 auto; z-index: 50;
+      background: #16212b; color: #fff;
+      padding: 13px 16px; border-radius: 13px;
+      font-weight: 600; font-size: .87rem; line-height: 1.4;
+      box-shadow: 0 10px 26px rgba(0,0,0,.28);
+    }
+
+    /* ---------------- print: one A4 page ---------------- */
     @page { size: A4 portrait; margin: 8mm; }
+
     @media print {
-      html, body { background: #fff; padding: 0; margin: 0; height: auto; }
-      header, .actions, .toast, .back, .state { display: none !important; }
-      main { max-width: none; padding: 0; margin: 0; }
-      #receipt { box-shadow: none; border: 1px solid var(--line); border-radius: 12px; width: 100%; max-height: 280mm; overflow: hidden;
-                 break-inside: avoid; page-break-inside: avoid; page-break-after: avoid; }
-      .rtop { padding: 12px 16px 10px; }
-      .rtop img { height: 56px; }
-      .brand { font-size: 1.35rem; }
-      .rbody { padding: 12px 14px 4px; }
-      .grid, .items, .totals { margin-bottom: 10px; }
-      .kv { padding: 7px 12px; }
-      .thanks { padding: 14px 20px 14px; }
+      html, body{
+        background: #fff !important;
+        padding: 0 !important; margin: 0 !important;
+        height: auto;
+      }
+      .topbar, .actions, .toast, .state { display: none !important; }
+      main{ max-width: none; padding: 0; margin: 0; }
+      .receipt{
+        box-shadow: none; border: 1px solid var(--line);
+        border-radius: 12px; width: 100%;
+        max-height: 280mm; overflow: hidden;
+        break-inside: avoid; page-break-inside: avoid; page-break-after: avoid;
+      }
+      .rtop{ padding: 14px 18px 12px; }
+      .rtop img{ height: 50px; margin-bottom: 8px; }
+      .brand{ font-size: 1.15rem; }
+      .rtitle{ margin-top: 12px; }
+      .topstatus{ margin-top: 10px; }
+      .rbody{ padding: 2px 16px 2px; }
+      .sec{ margin: 14px 0 8px; }
+      .kv{ padding: 8px 12px; font-size: .84rem; }
+      .ir{ padding: 9px 12px; }
+      .ithumb{ width: 40px; height: 40px; }
+      .ir{ grid-template-columns: 40px minmax(0,1fr) auto; }
+      .grand{ padding: 12px 14px; margin: 6px -14px 4px; }
+      .grand .v{ font-size: 1.25rem; }
+      .thanks{ padding: 16px 20px 16px; }
+      .thanks .tick{ width: 34px; height: 34px; margin-bottom: 8px; }
+      .thanks .tick svg{ width: 18px; height: 18px; }
       * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     }
 
     /* used only while the PDF is being drawn, so the receipt fills an A4 page nicely */
-    #receipt.a4 { width: 794px; border-radius: 0; box-shadow: none; border: 0; }
-    #receipt.a4 .rtop { padding: 22px 28px 14px; }
-    #receipt.a4 .rtop img { height: 76px; }
-    #receipt.a4 .brand { font-size: 1.7rem; }
-    #receipt.a4 .rbody { padding: 18px 28px 8px; }
-    #receipt.a4 .kv { font-size: 1rem; padding: 9px 14px; }
-    #receipt.a4 .ih, #receipt.a4 .ir { grid-template-columns: 1fr 50px 100px 110px; font-size: .92rem; padding: 10px 14px; }
-    #receipt.a4 .ih { font-size: .8rem; }
-    #receipt.a4 .trow { font-size: 1rem; }
-    #receipt.a4 .thanks { padding: 22px 36px 22px; }
+    #receipt.a4{ width: 794px; border-radius: 0; box-shadow: none; border: 0; }
+    #receipt.a4 .accent{ height: 8px; }
+    #receipt.a4 .rtop{ padding: 30px 34px 22px; }
+    #receipt.a4 .rtop img{ height: 76px; }
+    #receipt.a4 .brand{ font-size: 1.55rem; }
+    #receipt.a4 .rtitle{ font-size: .72rem; padding: 8px 20px; }
+    #receipt.a4 .rbody{ padding: 6px 30px 6px; }
+    #receipt.a4 .sec{ margin: 24px 0 12px; font-size: .72rem; }
+    #receipt.a4 .kv{ font-size: .95rem; padding: 11px 16px; }
+    #receipt.a4 .field{ padding: 13px 16px; }
+    #receipt.a4 .field .v{ font-size: 1rem; }
+    #receipt.a4 .ir{ grid-template-columns: 54px minmax(0,1fr) auto; padding: 13px 16px; }
+    #receipt.a4 .ithumb{ width: 54px; height: 54px; }
+    #receipt.a4 .iname{ font-size: 1rem; }
+    #receipt.a4 .imeta{ font-size: .82rem; }
+    #receipt.a4 .itotal{ font-size: 1.02rem; }
+    #receipt.a4 .srow{ font-size: 1rem; }
+    #receipt.a4 .grand{ padding: 17px 18px; }
+    #receipt.a4 .grand .v{ font-size: 1.6rem; }
+    #receipt.a4 .thanks{ padding: 28px 36px; }
   </style>
 </head>
 <body>
 
-<header>
-  <a href="orders.html">&larr; My Orders</a>
+<header class="topbar">
+  <a class="back" href="orders.html">&larr; My Orders</a>
   <h1>Receipt</h1>
+  <button type="button" class="ghost" id="printTop">Print</button>
 </header>
 
 <main>
   <div class="state" id="state"><h2>Loading your receipt...</h2></div>
 
   <div id="wrap" hidden>
-    <article id="receipt">
+    <article class="receipt" id="receipt">
+      <div class="accent"></div>
+
       <div class="rtop">
-        <img src="images/fx-logo.jpg" alt="FX PHARMARKET logo" crossorigin="anonymous">
+        <img src="images/fx-logo.jpg" alt="FX PHARMARKET" crossorigin="anonymous" onerror="this.remove()">
         <p class="brand">FX PHARMARKET</p>
-        <p class="rtitle">CUSTOMER PAYMENT RECEIPT</p>
+        <p class="tagline">Your Health &middot; Your Choice &middot; Your FX</p>
+        <p class="rtitle">Official Payment Receipt</p>
+        <div class="topstatus"><span id="rPay"></span></div>
       </div>
 
       <div class="rbody">
-        <p class="sec">Receipt details</p>
-        <div class="grid">
-          <div class="kv"><span>Receipt No.</span><span id="rNo"></span></div>
-          <div class="kv"><span>Order ID</span><span id="rOid"></span></div>
-          <div class="kv"><span>Date &amp; time</span><span id="rDate"></span></div>
+
+        <div class="sec"><span>Receipt details</span></div>
+        <div class="meta">
+          <div class="kv"><span class="k">Receipt No.</span><span class="v" id="rNo">&mdash;</span></div>
+          <div class="kv"><span class="k">Order ID</span><span class="v" id="rOid">&mdash;</span></div>
+          <div class="kv"><span class="k">Date &amp; time</span><span class="v" id="rDate">&mdash;</span></div>
         </div>
 
-        <p class="sec">Customer</p>
-        <div class="grid">
-          <div class="kv"><span>Name</span><span id="rName"></span></div>
-          <div class="kv"><span>Phone</span><span id="rPhone"></span></div>
-          <div class="kv"><span>Delivery address</span><span id="rAddr"></span></div>
+        <div class="sec"><span>Customer</span></div>
+        <div class="cgrid">
+          <div class="field"><span class="k">Full name</span><span class="v" id="rName">&mdash;</span></div>
+          <div class="field"><span class="k">Phone number</span><span class="v" id="rPhone">&mdash;</span></div>
+          <div class="field full"><span class="k">Delivery address</span><span class="v" id="rAddr">&mdash;</span></div>
         </div>
 
-        <p class="sec">Medicines</p>
-        <div class="items">
-          <div class="ih"><span>Medicine</span><span class="c">Qty</span><span class="r">Unit</span><span class="r">Total</span></div>
-          <div id="rItems"></div>
+        <div class="sec"><span>Medicines</span><span class="count" id="rCount" hidden></span></div>
+        <div class="items" id="rItems"></div>
+
+        <div class="sec"><span>Payment summary</span></div>
+        <div class="sum">
+          <div class="srow"><span class="k">Subtotal</span><b class="v" id="rSub"></b></div>
+          <div class="srow" id="rFeeRow"><span class="k">Delivery fee</span><b class="v" id="rFee"></b></div>
+          <div class="srow" id="rDiscRow" hidden><span class="k">Discount</span><b class="v" id="rDisc"></b></div>
+          <div class="grand"><span class="k">Grand total</span><span class="v" id="rGrand"></span></div>
+          <div class="srow"><span class="k">Amount paid</span><b class="v" id="rPaid"></b></div>
+          <div class="srow"><span class="k">Outstanding balance</span><b class="v" id="rBalance"></b></div>
+          <div class="srow note" id="rFeeNote" hidden><span></span><span>Delivery fee is confirmed separately by our team.</span></div>
         </div>
 
-        <div class="totals">
-          <div class="trow"><span>Subtotal</span><b id="rSub"></b></div>
-          <div class="trow" id="rFeeRow"><span>Delivery fee</span><b id="rFee"></b></div>
-          <div class="trow" id="rDiscRow" hidden><span>Discount</span><b id="rDisc"></b></div>
-          <div class="grand"><span>GRAND TOTAL</span><span id="rGrand"></span></div>
-          <div class="trow note" id="rFeeNote" hidden><span></span><span>Delivery fee is confirmed separately by our team.</span></div>
+        <div class="sec"><span>Payment details</span></div>
+        <div class="cgrid">
+          <div class="field"><span class="k">Payment method</span><span class="v" id="rMethod">&mdash;</span></div>
+          <div class="field"><span class="k">Order status</span><span class="v" id="rStatus">&mdash;</span></div>
         </div>
 
-        <p class="sec">Payment</p>
-        <div class="grid">
-          <div class="kv"><span>Payment method</span><span id="rMethod"></span></div>
-          <div class="kv"><span>Payment status</span><span id="rPay"></span></div>
-          <div class="kv"><span>Order status</span><span id="rStatus"></span></div>
-        </div>
         <p class="notice" id="rNotice" hidden></p>
       </div>
 
-<section class="thanks">
-  <h2>THANK YOU FOR CHOOSING FX PHARMARKET!</h2>
-  <p class="lead">Your trust means everything to us.</p>
-  <p>We appreciate your purchase and are proud to have you as part of the FX community. We look forward to serving you again.</p>
-  <p class="tag">YOUR HEALTH. YOUR CHOICE. YOUR FX.</p>
-  <p class="site">fxpharmarket.com.ng</p>
-</section>
+      <section class="thanks">
+        <div class="tick" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+        </div>
+        <h2>Thank you for shopping with FX PHARMARKET</h2>
+        <p>Your trusted destination for convenient and reliable medicine shopping.</p>
+        <p class="tag">Your Health. Your Choice. Your FX.</p>
+        <p class="site">www.fxpharmarket.com.ng</p>
+        <div class="support">
+          Need help with this order? Our customer support team is available through
+          <b>fxpharmarket.com.ng</b>.
+        </div>
+      </section>
     </article>
 
     <div class="actions">
-      <button type="button" id="pdfBtn">&#128196; Download Receipt (PDF)</button>
-      <button type="button" id="imgBtn" class="green">&#128247; Save as Image</button>
-      <button type="button" id="printBtn" class="alt">&#128424; Print Receipt</button>
-      <button type="button" id="shareBtn" class="alt">&#128279; Share Receipt</button>
+      <button type="button" id="pdfBtn" class="primary">Download PDF</button>
+      <button type="button" id="imgBtn" class="green">Save as Image</button>
+      <button type="button" id="printBtn" class="alt">Print Receipt</button>
+      <button type="button" id="shareBtn" class="alt">Share Receipt</button>
     </div>
   </div>
 </main>
@@ -200,6 +525,7 @@
     "on delivery": "out_for_delivery", shipped: "out_for_delivery",
     delivered: "delivered", reject: "rejected", rejected: "rejected"
   };
+  var BOX_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5V8Z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg>';
 
   function $(id) { return document.getElementById(id); }
   function money(n) { return "\u20A6" + Number(n || 0).toLocaleString("en-NG"); }
@@ -208,10 +534,18 @@
     var k = String(s).trim().toLowerCase().replace(/[\s-]+/g, " ");
     return ALIAS[k] || ALIAS[k.replace(/ /g, "_")] || null;
   }
-  function chip(el, cls, text) { el.innerHTML = ""; var s = document.createElement("span"); s.className = "chip " + cls; s.textContent = text; el.appendChild(s); }
+  function chip(el, cls, text) {
+    el.innerHTML = "";
+    var s = document.createElement("span");
+    s.className = "chip " + cls; s.textContent = text;
+    el.appendChild(s);
+  }
   var toastTimer = null;
-  function say(t) { var b = $("toast"); b.textContent = t; b.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(function () { b.hidden = true; }, 5000); }
-
+  function say(t) {
+    var b = $("toast"); b.textContent = t; b.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { b.hidden = true; }, 5000);
+  }
   function showState(title, text, linkText, href) {
     var s = $("state");
     s.hidden = false; $("wrap").hidden = true;
@@ -222,7 +556,7 @@
   }
 
   /* ---------- fill the receipt from the real order ---------- */
-  var current = null;   // { sid, file }
+  var current = null;
 
   function fill(id, o) {
     var sid = "FX-" + String(id).slice(-6).toUpperCase();
@@ -237,8 +571,8 @@
     $("rPhone").textContent = o.phone || "-";
     $("rAddr").textContent = o.address || o.deliveryAddress || "-";
 
-    // the order stores one entry per unit, so group the same medicine and price together
-    var groups = [], map = {};
+    // group the same medicine and price together
+    var groups = [], map = {}, totalQty = 0;
     (Array.isArray(o.items) ? o.items : []).forEach(function (it) {
       var name = it.name || it.medicineName || it.title || it.productName || "Item";
       var price = Number(it.price) || 0;
@@ -246,49 +580,74 @@
       if (!(q >= 1)) q = 1;
       var k = name + "|" + price;
       if (!map[k]) { map[k] = { name: name, price: price, qty: 0 }; groups.push(map[k]); }
-      map[k].qty += q;
+      map[k].qty += q; totalQty += q;
     });
+
     var box = $("rItems"); box.innerHTML = "";
     var sub = 0;
     groups.forEach(function (g) {
       var line = g.price * g.qty; sub += line;
-      var r = document.createElement("div"); r.className = "ir";
-      [["n", g.name], ["c", String(g.qty)], ["r", money(g.price)], ["r", money(line)]].forEach(function (c) {
-        var s = document.createElement("span"); s.className = c[0]; s.textContent = c[1]; r.appendChild(s);
-      });
-      box.appendChild(r);
-    });
-    if (!groups.length) sub = Number(o.totalPrice) || 0;
+      var row = document.createElement("div"); row.className = "ir";
 
-    // delivery fee and discount are shown only when they are saved on the order
+      var th = document.createElement("div"); th.className = "ithumb ph"; th.innerHTML = BOX_SVG;
+      var main = document.createElement("div"); main.className = "imain";
+      var nm = document.createElement("p"); nm.className = "iname"; nm.textContent = g.name;
+      var mt = document.createElement("p"); mt.className = "imeta"; mt.textContent = "Qty " + g.qty + " \u00D7 " + money(g.price);
+      main.appendChild(nm); main.appendChild(mt);
+      var tt = document.createElement("div"); tt.className = "itotal"; tt.textContent = money(line);
+
+      row.appendChild(th); row.appendChild(main); row.appendChild(tt);
+      box.appendChild(row);
+    });
+    if (!groups.length) {
+      sub = Number(o.totalPrice) || 0;
+      var em = document.createElement("div"); em.className = "iempty"; em.textContent = "No items found on this order.";
+      box.appendChild(em);
+    }
+    var cnt = $("rCount");
+    if (totalQty) { cnt.textContent = totalQty + (totalQty === 1 ? " item" : " items"); cnt.hidden = false; }
+    else cnt.hidden = true;
+
+    // delivery fee and discount only when saved on the order
     var fee = typeof o.deliveryFee === "number" && o.deliveryFee >= 0 ? o.deliveryFee : null;
     var disc = typeof o.discount === "number" && o.discount > 0 ? o.discount : 0;
+    var grand = sub + (fee || 0) - disc;
     $("rSub").textContent = money(sub);
     $("rFee").textContent = fee === null ? "To be confirmed" : money(fee);
     $("rDiscRow").hidden = !disc;
     if (disc) $("rDisc").textContent = "-" + money(disc);
-    $("rGrand").textContent = money(sub + (fee || 0) - disc);
+    $("rGrand").textContent = money(grand);
     $("rFeeNote").hidden = fee !== null;
 
-    // payment: PAID is shown only when the pharmacy has confirmed it
+    // payment: PAID only when the pharmacy has confirmed it
     var method = o.paymentMethod || "-";
     $("rMethod").textContent = method;
     var ps = String(o.paymentStatus || "").toLowerCase();
     var paid = ps === "paid" || ps === "success" || ps === "successful" || o.paymentConfirmed === true;
     var cod = /delivery/i.test(method);
     var notice = $("rNotice");
+    var bal = $("rBalance");
+    bal.className = "v";
+
     if (paid) {
       chip($("rPay"), "paid", "\u2713 PAID - Payment successful");
+      $("rPaid").textContent = money(grand);
+      bal.textContent = money(0);
       notice.hidden = true;
     } else if (cod) {
       chip($("rPay"), "cod", "Pay on delivery");
+      $("rPaid").textContent = money(0);
+      bal.textContent = money(grand); bal.className = "v due";
       notice.hidden = false;
       notice.textContent = "You will pay the rider when your medicines arrive.";
     } else {
       chip($("rPay"), "wait", "Awaiting confirmation");
+      $("rPaid").textContent = money(0);
+      bal.textContent = money(grand); bal.className = "v due";
       notice.hidden = false;
       notice.textContent = "This receipt shows your order. Payment will be marked PAID once FX PHARMARKET confirms your transfer.";
     }
+
     var st = norm(o.status);
     chip($("rStatus"), st === "rejected" ? "bad" : "st", st ? STATUS[st] : String(o.status));
 
@@ -300,7 +659,8 @@
   function loadScript(src) {
     return new Promise(function (ok, bad) {
       var s = document.createElement("script");
-      s.src = src; s.onload = ok; s.onerror = function () { bad(new Error("Could not load " + src)); };
+      s.src = src; s.onload = ok;
+      s.onerror = function () { bad(new Error("Could not load " + src)); };
       document.head.appendChild(s);
     });
   }
@@ -315,13 +675,6 @@
       return window.html2canvas($("receipt"), { scale: 3, backgroundColor: "#ffffff", useCORS: true, logging: false });
     });
   }
-  function saveBlob(blob, name) {
-    var url = URL.createObjectURL(blob), a = document.createElement("a");
-    a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
-  }
-  function busy(btn, on) { btn.disabled = on; }
-
   function captureA4() {
     return needCanvas().then(function () {
       return window.html2canvas($("receipt"), {
@@ -333,13 +686,20 @@
       });
     });
   }
+  function saveBlob(blob, name) {
+    var url = URL.createObjectURL(blob), a = document.createElement("a");
+    a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+  }
+  function busy(btn, on) { btn.disabled = on; }
+
   function savePdf() {
     var b = $("pdfBtn"); busy(b, true);
     Promise.all([captureA4(), needPdf()]).then(function (r) {
       var c = r[0], J = window.jspdf.jsPDF;
-      var PW = 210, PH = 297, M = 8;                       // A4 page and margin, in mm
+      var PW = 210, PH = 297, M = 8;
       var w = PW - 2 * M, h = w * c.height / c.width;
-      if (h > PH - 2 * M) { h = PH - 2 * M; w = h * c.width / c.height; }   // shrink so it always stays on ONE page
+      if (h > PH - 2 * M) { h = PH - 2 * M; w = h * c.width / c.height; }   // always ONE page
       var pdf = new J({ unit: "mm", format: "a4", orientation: "p" });
       pdf.addImage(c.toDataURL("image/jpeg", 0.95), "JPEG", (PW - w) / 2, M, w, h);
       pdf.save(current.file + ".pdf");
@@ -370,55 +730,49 @@
         return navigator.share({ files: [file], title: title, text: title + " - " + WEBSITE });
       }
       if (navigator.share) return navigator.share({ title: title, text: title + " - " + WEBSITE, url: WEBSITE });
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        return navigator.clipboard.writeText(title + " - " + WEBSITE).then(function () { say("Sharing is not supported here. Details copied. Use Save as Image to send the receipt."); });
-      }
-      say("Sharing is not supported on this device. Use Save as Image instead.");
+      if (blob) { saveBlob(blob, current.file + ".png"); say("Sharing is not available here, so the receipt image was saved instead."); }
     }).catch(function (e) {
-      if (e && e.name === "AbortError") return;   // customer closed the share sheet
-      console.error(e); say("Could not share. Use Save as Image instead.");
+      if (e && e.name === "AbortError") return;
+      console.error(e); say("Could not share the receipt. Please try again.");
     }).then(function () { busy(b, false); });
   }
-
-  /* ---------- start ---------- */
-  var orderId = "";
-  try { orderId = new URLSearchParams(location.search).get("id") || ""; } catch (e) {}
+  function printReceipt() { window.print(); }
 
   $("pdfBtn").addEventListener("click", savePdf);
   $("imgBtn").addEventListener("click", saveImage);
-  $("printBtn").addEventListener("click", function () { window.print(); });
-  // if a long order would run past one A4 page, scale the receipt down to fit
-  window.addEventListener("beforeprint", function () {
-    var r = $("receipt"); r.style.zoom = "";
-    var maxH = 281 * 96 / 25.4, h = r.getBoundingClientRect().height;
-    if (h > maxH) r.style.zoom = String(Math.max(0.5, maxH / h));
-  });
-  window.addEventListener("afterprint", function () { $("receipt").style.zoom = ""; });
   $("shareBtn").addEventListener("click", shareReceipt);
+  $("printBtn").addEventListener("click", printReceipt);
+  $("printTop").addEventListener("click", function () {
+    if (current) printReceipt(); else say("Please wait for the receipt to finish loading.");
+  });
 
-  try {
-    var db = firebase.firestore();
-    firebase.auth().onAuthStateChanged(function (u) {
-      var user = u && !u.isAnonymous ? u : null;
-      if (!user) { showState("Please log in", "Log in to see your receipt.", "Login", "login.html"); return; }
-      if (!orderId) { showState("Receipt not found", "Open your receipt from the My Orders page.", "My Orders", "orders.html"); return; }
-      db.collection("orders").doc(orderId).get().then(function (snap) {
+  /* ---------- load the order ---------- */
+  function orderIdFromUrl() {
+    var p = new URLSearchParams(window.location.search);
+    return p.get("id") || p.get("orderId") || p.get("order") || p.get("oid");
+  }
+
+  function load() {
+    var id = orderIdFromUrl();
+    if (!id) { showState("No order selected", "Please open a receipt from your My Orders page.", "My Orders", "orders.html"); return; }
+    if (!window.firebase || !firebase.auth || !firebase.firestore) {
+      showState("Could not load", "Please check your internet connection and try again.", "My Orders", "orders.html");
+      return;
+    }
+    var off = firebase.auth().onAuthStateChanged(function (user) {
+      off();
+      if (!user) { showState("Please log in", "Log in to see your receipt.", "Go to home page", "index.html"); return; }
+      firebase.firestore().collection("orders").doc(id).get().then(function (snap) {
         if (!snap.exists) { showState("Receipt not found", "We could not find this order.", "My Orders", "orders.html"); return; }
-        var o = snap.data();
-        // a receipt is shown only to the customer who owns the order
-        if (o.customerId !== user.uid) { showState("No access", "This receipt belongs to another account.", "My Orders", "orders.html"); return; }
-        if (norm(o.status) === "rejected") { showState("No receipt", "This order was not accepted, so there is no receipt.", "My Orders", "orders.html"); return; }
-        fill(snap.id, o);
+        fill(snap.id, snap.data());
       }).catch(function (e) {
         console.error(e);
-        if (e && e.code === "permission-denied") showState("No access", "You do not have access to this receipt.", "My Orders", "orders.html");
-        else showState("Could not load the receipt", "Please check your connection and try again.", "My Orders", "orders.html");
+        showState("Could not open receipt", "You may not have access to this order, or your internet is down.", "My Orders", "orders.html");
       });
     });
-  } catch (e) {
-    console.error(e);
-    showState("Receipt unavailable", "Please try again.", "My Orders", "orders.html");
   }
+
+  load();
 })();
 </script>
 </body>
