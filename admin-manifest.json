@@ -3,7 +3,7 @@
   "name": "FXP Admin",
   "short_name": "FXP Admin",
   "start_url": "/admin-dashboard.html",
-  "scope": "/",
+   "scope": "/admin-dashboard.html",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#0878d1",

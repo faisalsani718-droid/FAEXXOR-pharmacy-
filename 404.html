@@ -2,22 +2,179 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Page Not Found | FAEXXOR Pharmacy</title>
-<meta name="description" content="Page Not Found - FAEXXOR Pharmacy, Yola, Adamawa State, Nigeria.">
-<link rel="stylesheet" href="pages.css">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Page Not Found | FX PHARMARKET</title>
+<meta name="description" content="Page Not Found - FX PHARMARKET, Yola, Adamawa State, Nigeria.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#38BDF8">
+<style>
+:root{
+  --sky:#38BDF8;
+  --sky-deep:#0EA5E9;
+  --green:#A7E8C0;
+  --white:#FFFFFF;
+  --bg:#F4FBFE;
+  --bg2:#EAF8F1;
+  --ink:#0F3D4C;
+  --muted:#4F7280;
+  --card:#FFFFFF;
+  --line:rgba(56,189,248,.28);
+  --shadow:0 24px 60px -24px rgba(14,165,233,.35),0 6px 18px -8px rgba(15,61,76,.12);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#071E26;--bg2:#0A2A2A;--ink:#EAF8FD;--muted:#9CC3D1;
+    --card:#0D2D38;--line:rgba(56,189,248,.35);
+    --shadow:0 24px 60px -24px rgba(0,0,0,.6);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#071E26;--bg2:#0A2A2A;--ink:#EAF8FD;--muted:#9CC3D1;
+  --card:#0D2D38;--line:rgba(56,189,248,.35);
+  --shadow:0 24px 60px -24px rgba(0,0,0,.6);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  min-height:100vh;display:flex;flex-direction:column;
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  color:var(--ink);line-height:1.6;
+  background:
+    radial-gradient(900px 500px at 85% -10%,rgba(56,189,248,.22),transparent 60%),
+    radial-gradient(700px 420px at -10% 100%,rgba(167,232,192,.35),transparent 60%),
+    linear-gradient(180deg,var(--bg),var(--bg2));
+  background-attachment:fixed;
+}
+
+/* Header */
+.nf-head{
+  padding:calc(env(safe-area-inset-top,0px) + 14px) 20px 14px;
+  display:flex;justify-content:center;
+}
+.nf-brand{
+  display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);
+  font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  font-weight:700;font-size:1.15rem;letter-spacing:.14em;
+}
+.nf-mark{
+  width:34px;height:34px;border-radius:50%;
+  background:linear-gradient(135deg,var(--sky),var(--green));
+  display:grid;place-items:center;box-shadow:0 6px 16px -6px rgba(14,165,233,.7);
+}
+.nf-mark svg{width:18px;height:18px}
+
+/* Main */
+.nf-main{
+  flex:1;display:flex;align-items:center;justify-content:center;
+  padding:24px 18px 40px;
+}
+.nf-card{
+  width:100%;max-width:460px;text-align:center;
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:28px;
+  padding:44px 26px 34px;
+  box-shadow:var(--shadow);
+  position:relative;overflow:hidden;
+}
+.nf-card::before{
+  content:"";position:absolute;left:0;right:0;top:0;height:5px;
+  background:linear-gradient(90deg,var(--sky),var(--green));
+}
+.nf-code{
+  font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  font-size:clamp(5.2rem,26vw,8rem);font-weight:700;line-height:1;letter-spacing:.02em;
+  background:linear-gradient(135deg,var(--sky-deep),var(--sky) 45%,var(--green));
+  -webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;color:transparent;
+}
+.nf-rule{
+  width:64px;height:2px;margin:18px auto 20px;border-radius:2px;
+  background:linear-gradient(90deg,var(--sky),var(--green));
+}
+h1{
+  font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  font-size:1.65rem;font-weight:700;line-height:1.25;margin-bottom:10px;
+}
+.nf-text{color:var(--muted);font-size:1rem;max-width:34ch;margin:0 auto 28px}
+.nf-actions{display:flex;flex-direction:column;gap:12px}
+.btn{
+  display:flex;align-items:center;justify-content:center;
+  min-height:50px;padding:0 22px;border-radius:999px;
+  text-decoration:none;font-weight:600;font-size:1rem;
+  transition:transform .15s ease,box-shadow .15s ease;
+}
+.btn.primary{
+  color:#fff;
+  background:linear-gradient(135deg,var(--sky-deep),var(--sky));
+  box-shadow:0 12px 24px -10px rgba(14,165,233,.8);
+}
+.btn.alt{
+  color:var(--ink);background:transparent;
+  border:1.5px solid var(--green);
+}
+.btn:active{transform:scale(.98)}
+.btn:focus-visible,.nf-foot a:focus-visible,.nf-brand:focus-visible{
+  outline:3px solid var(--sky);outline-offset:3px;
+}
+@media (hover:hover){
+  .btn.primary:hover{box-shadow:0 16px 30px -10px rgba(14,165,233,.9)}
+  .btn.alt:hover{background:rgba(167,232,192,.25)}
+}
+@media (min-width:520px){
+  .nf-card{padding:52px 44px 40px}
+  .nf-actions{flex-direction:row;justify-content:center}
+  .btn{flex:1}
+}
+
+/* Footer */
+.nf-foot{
+  padding:18px 18px calc(env(safe-area-inset-bottom,0px) + 22px);
+  text-align:center;font-size:.9rem;color:var(--muted);
+}
+.nf-links{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;margin-bottom:10px}
+.nf-foot a{color:var(--muted);text-decoration:none;padding:4px 2px}
+.nf-foot a:hover{color:var(--sky-deep)}
+
+/* One gentle entrance */
+@media (prefers-reduced-motion:no-preference){
+  .nf-card{animation:nfIn .6s cubic-bezier(.2,.7,.2,1) both}
+  @keyframes nfIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+}
+</style>
 </head>
 <body>
-<header class="ph"><a href="index.html">FAEXXOR Pharmacy</a></header>
-<main class="pm">
-<h1>Page not found</h1>
-<div class="card"><p>Sorry, we could not find that page. It may have been moved.</p></div>
-<a class="btn" href="index.html">Back to Home</a><a class="btn alt" href="orders.html">My Orders</a>
-</main>
-<footer class="pf">
-<a href="about.html">About</a><a href="contact.html">Contact</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="returns.html">Returns</a>
-<p>&copy; 2026 FAEXXOR Pharmacy</p>
-</footer>
+<header class="nf-head">
+  <a class="nf-brand" href="index.html" aria-label="FX PHARMARKET home">
+    <span class="nf-mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="#fff"><path d="M9.5 3h5v6.5H21v5h-6.5V21h-5v-6.5H3v-5h6.5z"/></svg>
+    </span>
+    FX PHARMARKET
+  </a>
+</header>
 
+<main class="nf-main">
+  <section class="nf-card" aria-labelledby="nf-title">
+    <div class="nf-code" aria-hidden="true">404</div>
+    <div class="nf-rule"></div>
+    <h1 id="nf-title">Page not found</h1>
+    <p class="nf-text">Sorry, we could not find that page. It may have been moved.</p>
+    <div class="nf-actions">
+      <a class="btn primary" href="index.html">Back to Home</a>
+      <a class="btn alt" href="orders.html">My Orders</a>
+    </div>
+  </section>
+</main>
+
+<footer class="nf-foot">
+  <nav class="nf-links" aria-label="Footer">
+    <a href="about.html">About</a>
+    <a href="contact.html">Contact</a>
+    <a href="privacy.html">Privacy</a>
+    <a href="terms.html">Terms</a>
+    <a href="returns.html">Returns</a>
+  </nav>
+  <p>&copy; 2026 FX PHARMARKET</p>
+</footer>
 </body>
 </html>

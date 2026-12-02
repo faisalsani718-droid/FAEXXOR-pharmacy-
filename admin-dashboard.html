@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0284C7">
   <title>FX PHARMARKET - Admin</title>
-  <link rel="manifest" href="/admin-manifest.json">
+ <link rel="manifest" href="/admin-manifest.json">
   <!-- shared Light / Auto / Dark theme (the same file the customer pages use) -->
   <script src="theme.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -186,6 +186,13 @@
     .ban-btn:hover:not(:disabled) { transform:translateY(-2px); }
     .ban-btn.del { background:var(--rose-bg); color:var(--rose); }
     .ban-btn:disabled { opacity:.5; }
+    /* ----- premium notification button ----- */
+    .fx-notify-btn { grid-column:1/-1; display:flex; align-items:center; justify-content:center; gap:10px; width:100%; min-height:54px; padding:0 22px; border:1.5px solid var(--green); border-radius:999px; background:linear-gradient(135deg,#fff 0%,#EAF8F1 100%); color:var(--deep); font:inherit; font-weight:800; font-size:.98rem; letter-spacing:.01em; cursor:pointer; box-shadow:var(--shadow); transition:transform .3s, box-shadow .3s; -webkit-appearance:none; appearance:none; }
+    .fx-notify-btn svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; flex:none; }
+    .fx-notify-btn:hover { transform:translateY(-2px); box-shadow:var(--shadow-up); }
+    .fx-notify-btn:active { transform:scale(.98); }
+    .fx-notify-btn:disabled { opacity:.6; cursor:default; transform:none; }
+    .fx-notify-btn.is-on { background:linear-gradient(135deg,var(--sky),var(--green)); border-color:transparent; color:#fff; }
     @media (prefers-reduced-motion:reduce) { *, *::before, *::after { transition:none !important; animation:none !important; } }
   </style>
 </head>
@@ -250,6 +257,7 @@
       <button class="ov-t" type="button" data-go="prescriptions"><span class="ov-i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg></span><b id="ovAcc">-</b><span class="l">Rx accepted</span></button>
       <button class="ov-t" type="button" data-go="orders"><span class="ov-i"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><b id="ovToday">-</b><span class="l">Orders today</span></button>
       <button class="ov-t" type="button" data-go="orders"><span class="ov-i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16v10H4zM4 8l2-4h12l2 4M12 12v2"/></svg></span><b id="ovValue" style="font-size:1.25rem">-</b><span class="l">Order value today</span></button>
+      <button type="button" class="fx-notify-btn" onclick="enableAdminNotifications()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 5 2 6 2 7H4c0-1 2-2 2-7z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span>Enable notifications</span></button>
     </div>
     <p class="ov-note" id="ovNote"></p>
 
@@ -329,6 +337,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="firebase.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/X/firebase-messaging-compat.js"></script>
 
 <script>
   const adminAuth = firebase.auth();
@@ -612,5 +621,14 @@
   } catch (e) { console.error("Office extras:", e); }
 })();
 </script>
+  <script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("service-worker.js").catch(function (e) {
+      console.warn("Service worker not registered:", e);
+    });
+  });
+}
+  </script>
 </body>
 </html>
