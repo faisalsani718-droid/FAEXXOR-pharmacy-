@@ -63,6 +63,7 @@
 
   <div id="msg" role="alert"></div>
   <a class="back" href="index.html">Back to website</a>
+  <p class="sub" style="text-align:center;margin:10px 0 0;font-size:.75rem">Page version 2</p>
 </main>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -114,7 +115,13 @@
         body: JSON.stringify(body || {})
       });
     } catch (e) {
-      throw { code: "network", message: "Cannot reach the Head Office server. Check WORKER_URL and ALLOWED_ORIGIN." };
+      // Find out which problem it is: is the Worker reachable at all?
+      var reachable = false;
+      try { await fetch(WORKER_URL, { mode: "no-cors" }); reachable = true; } catch (e2) {}
+      if (reachable) {
+        throw { code: "network", message: "The server is there but blocked this website. In the Worker, set ALLOWED_ORIGIN to exactly: " + location.origin + " then Deploy." };
+      }
+      throw { code: "network", message: "Cannot reach " + WORKER_URL + " - check that address and your internet." };
     }
     var data = {};
     try { data = await res.json(); } catch (e) {}
