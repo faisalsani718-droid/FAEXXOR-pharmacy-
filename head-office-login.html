@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>FX PHARMARKET - Head Office</title>
+<style>
+  :root { --deep:#0284C7; --sky:#38BDF8; --green:#86D9A7; --ink:#1b2733; --line:#c9d6e6; }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center; padding:20px;
+         font-family:system-ui,-apple-system,Segoe UI,Arial,sans-serif; color:var(--ink);
+         background:linear-gradient(160deg,#eaf6fd 0%,#ffffff 55%,#e9f8ef 100%); }
+  .card { width:100%; max-width:400px; background:#fff; border-radius:20px; padding:28px 22px;
+          box-shadow:0 10px 40px rgba(2,132,199,.15); border-top:5px solid var(--deep); }
+  h1 { margin:0 0 4px; font-size:1.35rem; color:var(--deep); }
+  .sub { margin:0 0 18px; font-size:.9rem; color:#5b7184; }
+  label { display:block; font-weight:600; font-size:.88rem; margin:12px 0 4px; }
+  input { width:100%; padding:12px; border:1px solid var(--line); border-radius:10px; font-size:1rem; }
+  input:focus { outline:2px solid var(--sky); border-color:var(--sky); }
+  button { width:100%; margin-top:16px; padding:13px; border:0; border-radius:10px; font-size:1rem; font-weight:700;
+           cursor:pointer; color:#fff; background:linear-gradient(135deg,#0284C7,#38BDF8); }
+  button:disabled { opacity:.6; cursor:not-allowed; }
+  button.alt { background:#e6eef9; color:var(--deep); }
+  #msg { margin-top:14px; padding:10px 12px; border-radius:10px; font-size:.9rem; display:none; }
+  #msg.err { display:block; background:#fde8ea; color:#a12a35; }
+  #msg.ok { display:block; background:#e4f6ea; color:#1b6b3d; }
+  .role { display:inline-block; padding:4px 12px; border-radius:999px; font-weight:700; font-size:.82rem;
+          background:linear-gradient(135deg,rgba(56,189,248,.2),rgba(134,217,167,.45)); color:var(--deep); }
+  .back { display:block; text-align:center; margin-top:16px; font-size:.85rem; color:var(--deep); }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<main class="card">
+  <h1>FX PHARMARKET</h1>
+  <p class="sub">Head Office</p>
+
+  <!-- Sign in -->
+  <form id="loginForm" novalidate>
+    <label for="email">Email</label>
+    <input id="email" type="email" autocomplete="username" required>
+    <label for="password">Password</label>
+    <input id="password" type="password" autocomplete="current-password" required>
+    <button id="loginBtn" type="submit">Sign in</button>
+  </form>
+
+  <!-- First-time setup (only shown with ?setup=1) -->
+  <form id="setupForm" hidden novalidate>
+    <p class="sub">First-time setup. Enter the setup secret you saved in the Worker.</p>
+    <label for="secret">Setup secret</label>
+    <input id="secret" type="password" autocomplete="off">
+    <button id="setupBtn" type="submit">Make me Super Admin</button>
+  </form>
+
+  <!-- Verified -->
+  <div id="okPanel" hidden>
+    <p>Signed in as <strong id="who"></strong></p>
+    <p><span class="role" id="roleTag"></span></p>
+    <p class="sub">Access verified. The Head Office dashboard is built in the next stage.</p>
+    <button id="logoutBtn" class="alt" type="button">Sign out</button>
+  </div>
+
+  <div id="msg" role="alert"></div>
+  <a class="back" href="index.html">Back to website</a>
+</main>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  // CHANGE THIS to your Worker address (no slash at the end)
+  var WORKER_URL = "https://fx-head-office-api.fxpharmacy.workers.dev";
+
+  var auth = firebase.auth();
+  var $ = function (id) { return document.getElementById(id); };
+  var setupMode = new URLSearchParams(location.search).get("setup") === "1";
+  var busy = false;
+
+  function say(text, type) {
+    var m = $("msg");
+    m.textContent = text || "";
+    m.className = text ? type : "";
+  }
+  function show(which) {
+    $("loginForm").hidden = which !== "login";
+    $("setupForm").hidden = which !== "setup";
+    $("okPanel").hidden = which !== "ok";
+  }
+  function friendly(code) {
+    if (code === "auth/invalid-credential" || code === "auth/wrong-password" || code === "auth/user-not-found") return "Invalid email or password.";
+    if (code === "auth/too-many-requests") return "Too many attempts. Please wait a few minutes.";
+    if (code === "auth/network-request-failed") return "Network error. Check your internet connection.";
+    if (code === "auth/user-disabled") return "This account has been disabled.";
+    return "Could not sign in. Please try again.";
+  }
+  function label(role) {
+    return { superAdmin: "Super Admin", headAdmin: "Head Office Admin", staff: "Department Staff" }[role] || role;
+  }
+
+  async function api(path, body) {
+    var user = auth.currentUser;
+    if (!user) throw { code: "no_login", message: "Please sign in first." };
+    var token = await user.getIdToken();
+    var res;
+    try {
+      res = await fetch(WORKER_URL + path, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
+        body: JSON.stringify(body || {})
+      });
+    } catch (e) {
+      throw { code: "network", message: "Cannot reach the Head Office server. Check WORKER_URL and ALLOWED_ORIGIN." };
+    }
+    var data = {};
+    try { data = await res.json(); } catch (e) {}
+    if (!res.ok) throw { code: data.code || "error", message: data.message || "Request failed." };
+    return data;
+  }
+
+  // Ask the server whether this login has a Head Office role
+  async function verify() {
+    say("Checking access...", "ok");
+    try {
+      var info = await api("/whoami");
+      $("who").textContent = info.email;
+      $("roleTag").textContent = label(info.role);
+      show("ok");
+      say("", "");
+    } catch (e) {
+      if (e.code === "no_access" && setupMode) {
+        show("setup");
+        say("This account has no Head Office role yet.", "err");
+      } else if (e.code === "no_access") {
+        await auth.signOut();
+        show("login");
+        say("This account does not have Head Office access.", "err");
+      } else if (e.code === "bad_login") {
+        await auth.signOut();
+        show("login");
+        say(e.message, "err");
+      } else {
+        show("login");
+        say(e.message || "Something went wrong.", "err");
+      }
+    }
+  }
+
+  $("loginForm").addEventListener("submit", async function (ev) {
+    ev.preventDefault();
+    if (busy) return;
+    var email = $("email").value.trim();
+    var pass = $("password").value;
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { say("Enter a valid email address.", "err"); return; }
+    if (!pass) { say("Password is required.", "err"); return; }
+
+    busy = true;
+    $("loginBtn").disabled = true;
+    say("Signing in...", "ok");
+    try {
+      await auth.setPersistence(firebase.auth.Auth.Persistence.SESSION); // closes when the tab closes
+      await auth.signInWithEmailAndPassword(email, pass);
+      await verify();
+    } catch (err) {
+      say(friendly(err.code), "err");
+    }
+    busy = false;
+    $("loginBtn").disabled = false;
+  });
+
+  $("setupForm").addEventListener("submit", async function (ev) {
+    ev.preventDefault();
+    if (busy) return;
+    var secret = $("secret").value;
+    if (!secret) { say("Enter the setup secret.", "err"); return; }
+    busy = true;
+    $("setupBtn").disabled = true;
+    say("Setting up...", "ok");
+    try {
+      await api("/bootstrap", { secret: secret });
+      $("secret").value = "";
+      await auth.currentUser.getIdToken(true); // refresh so the new role badge is included
+      await verify();
+    } catch (e) {
+      say(e.message || "Setup failed.", "err");
+    }
+    busy = false;
+    $("setupBtn").disabled = false;
+  });
+
+  $("logoutBtn").addEventListener("click", function () {
+    auth.signOut().then(function () { show("login"); say("", ""); });
+  });
+
+  // Already signed in earlier in this tab: check access straight away
+  auth.onAuthStateChanged(function (user) {
+    if (user && !busy) { busy = true; verify().then(function () { busy = false; }); }
+  });
+})();
+</script>
+</body>
+</html>
