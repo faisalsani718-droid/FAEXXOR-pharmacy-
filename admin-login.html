@@ -63,8 +63,13 @@
   }
 
   async function isAdmin(user) {
+    try {
+      var tok = await user.getIdTokenResult(true);
+      if ((tok.claims || {}).role === "superAdmin") return true;
+    } catch (e) {}
     var snap = await fs.collection("users").doc(user.uid).get();
-    return snap.exists && snap.data().role === "admin";
+    var d = snap.exists ? snap.data() : {};
+    return d.role === "admin" || d.role === "superAdmin";
   }
 
   async function login() {

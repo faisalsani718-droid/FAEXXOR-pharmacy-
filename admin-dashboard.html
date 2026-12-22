@@ -361,8 +361,16 @@
     }
     try {
       const snap = await firebase.firestore().collection("users").doc(user.uid).get();
-      if (snap.exists && snap.data().role === "admin") {
+      let isSuper = false;
+      try { isSuper = ((await user.getIdTokenResult()).claims || {}).role === "superAdmin"; } catch (e) {}
+      const doc = snap.exists ? snap.data() : {};
+      if (doc.role === "superAdmin" || (doc.role === "admin" && doc.superAdmin === true)) isSuper = true;
+      if (isSuper || doc.role === "admin") {
         document.body.style.visibility = "visible";
+        if (isSuper) {
+          var bp = document.querySelector(".brand p");
+          if (bp && bp.lastChild) bp.lastChild.nodeValue = "Head Office - Super Admin";
+        }
       } else if (!snap.exists) {
         showProblem("No document found in <b>users</b> for this account.<br>Your UID: <b>" + user.uid +
           "</b><br>Create a document in the users collection with this exact ID and a field role = admin.");
