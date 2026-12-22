@@ -57,13 +57,13 @@
   <div id="okPanel" hidden>
     <p>Signed in as <strong id="who"></strong></p>
     <p><span class="role" id="roleTag"></span></p>
-    <p class="sub">Access verified. The Head Office dashboard is built in the next stage.</p>
+    <p class="sub">Access verified.</p>
+    <a href="admin-dashboard.html" style="display:block;text-align:center;text-decoration:none;margin-top:16px;padding:13px;border-radius:10px;font-weight:700;color:#fff;background:linear-gradient(135deg,#0284C7,#38BDF8)">Open Head Office dashboard</a>
     <button id="logoutBtn" class="alt" type="button">Sign out</button>
   </div>
 
   <div id="msg" role="alert"></div>
   <a class="back" href="index.html">Back to website</a>
-  <p class="sub" style="text-align:center;margin:10px 0 0;font-size:.75rem">Page version 2</p>
 </main>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -115,13 +115,7 @@
         body: JSON.stringify(body || {})
       });
     } catch (e) {
-      // Find out which problem it is: is the Worker reachable at all?
-      var reachable = false;
-      try { await fetch(WORKER_URL, { mode: "no-cors" }); reachable = true; } catch (e2) {}
-      if (reachable) {
-        throw { code: "network", message: "The server is there but blocked this website. In the Worker, set ALLOWED_ORIGIN to exactly: " + location.origin + " then Deploy." };
-      }
-      throw { code: "network", message: "Cannot reach " + WORKER_URL + " - check that address and your internet." };
+      throw { code: "network", message: "Cannot reach the Head Office server. Check WORKER_URL and ALLOWED_ORIGIN." };
     }
     var data = {};
     try { data = await res.json(); } catch (e) {}
@@ -150,6 +144,12 @@
         await auth.signOut();
         show("login");
         say(e.message, "err");
+      } else if (e.code === "server_key") {
+        show("login");
+        say(e.message, "err");
+      } else if (e.code === "network") {
+        show("login");
+        say(e.message + " (Server: " + WORKER_URL + ")", "err");
       } else {
         show("login");
         say(e.message || "Something went wrong.", "err");
@@ -182,7 +182,7 @@
   $("setupForm").addEventListener("submit", async function (ev) {
     ev.preventDefault();
     if (busy) return;
-    var secret = $("secret").value;
+    var secret = $("secret").value.trim();
     if (!secret) { say("Enter the setup secret.", "err"); return; }
     busy = true;
     $("setupBtn").disabled = true;

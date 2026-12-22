@@ -123,15 +123,29 @@ async function bootstrap(request, env) {
 
 // Asks Firebase to check the caller's login token and returns who they are.
 async function verifyCaller(request, env) {
-  requireSettings(env, ["FIREBASE_API_KEY", "FIREBASE_SERVICE_ACCOUNT"]);
+  requireSettings(env, ["FIREBASE_API_KEY"]);
+  serviceAccount(env);
   const m = (request.headers.get("Authorization") || "").match(/^Bearer (.+)$/);
   if (!m) throw new HttpError(401, "no_login", "Please sign in first.");
 
   const res = await fetch(
-    "https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=" + encodeURIComponent(env.FIREBASE_API_KEY),
-    { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ idToken: m[1] }) }
+    "https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=" + encodeURIComponent(String(env.FIREBASE_API_KEY).trim()),
+    {
+      method: "POST",
+      // Some Firebase keys only work from your website address; send it so the key is accepted.
+      headers: { "Content-Type": "application/json", Referer: String(env.ALLOWED_ORIGIN || "").split(",")[0].trim().replace(/\/+$/, "") + "/" },
+      body: JSON.stringify({ idToken: m[1] }),
+    }
   );
-  if (!res.ok) throw new HttpError(401, "bad_login", "Your login has expired. Please sign in again.");
+  if (!res.ok) {
+    let why = "";
+    try { why = (await res.text()).slice(0, 300); } catch (e) {}
+    console.error("Firebase lookup failed:", res.status, why);
+    if (/INVALID_ID_TOKEN|TOKEN_EXPIRED|USER_NOT_FOUND|USER_DISABLED/.test(why)) {
+      throw new HttpError(401, "bad_login", "Your login has expired. Please sign in again.");
+    }
+    throw new HttpError(502, "server_key", "The server could not check your login with Firebase. This is a server setting problem (FIREBASE_API_KEY or its restrictions), not your password.");
+  }
 
   const data = await res.json();
   const user = data.users && data.users[0];
@@ -195,8 +209,21 @@ async function audit(env, token, request, action, actor, details) {
 
 /* ---------------- Google access token (service account) ---------------- */
 
+// Uses FIREBASE_SERVICE_ACCOUNT (JSON) if set, otherwise the 3 separate settings.
+function serviceAccount(env) {
+  if (env.FIREBASE_SERVICE_ACCOUNT) return JSON.parse(env.FIREBASE_SERVICE_ACCOUNT);
+  if (!env.FIREBASE_PROJECT_ID || !env.FIREBASE_CLIENT_EMAIL || !env.FIREBASE_PRIVATE_KEY) {
+    throw new HttpError(500, "not_configured", "Server settings are missing: FIREBASE_PROJECT_ID, FIREBASE_CLIENT_EMAIL, FIREBASE_PRIVATE_KEY.");
+  }
+  return {
+    project_id: env.FIREBASE_PROJECT_ID,
+    client_email: env.FIREBASE_CLIENT_EMAIL,
+    private_key: String(env.FIREBASE_PRIVATE_KEY).replace(/\\n/g, "\n"),
+  };
+}
+
 function projectId(env) {
-  return JSON.parse(env.FIREBASE_SERVICE_ACCOUNT).project_id;
+  return serviceAccount(env).project_id;
 }
 
 function b64url(bytes) {
@@ -208,7 +235,7 @@ function b64url(bytes) {
 async function getAccessToken(env) {
   if (cachedToken.value && Date.now() < cachedToken.expires - 60000) return cachedToken.value;
 
-  const sa = JSON.parse(env.FIREBASE_SERVICE_ACCOUNT);
+  const sa = serviceAccount(env);
   const enc = new TextEncoder();
   const now = Math.floor(Date.now() / 1000);
   const header = b64url(enc.encode(JSON.stringify({ alg: "RS256", typ: "JWT" })));
