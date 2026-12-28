@@ -195,6 +195,7 @@
     .fx-notify-btn.is-on { background:linear-gradient(135deg,var(--sky),var(--green)); border-color:transparent; color:#fff; }
     @media (prefers-reduced-motion:reduce) { *, *::before, *::after { transition:none !important; animation:none !important; } }
   </style>
+  <link rel="stylesheet" href="pharmacy-applications.css">
 </head>
 <body>
 
@@ -237,6 +238,10 @@
   <button class="tab" type="button" data-tab="store">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v11h16V9"/><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/></svg>
     <span>Store</span><b class="badge" id="payBadge" hidden>0</b>
+  </button>
+  <button class="tab" type="button" data-tab="pharmacies" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/></svg>
+    <span>Pharmacies</span><b class="badge" id="paBadge" hidden>0</b>
   </button>
 </nav>
 
@@ -331,6 +336,12 @@
       <div id="banList"></div>
     </div>
   </section>
+
+  <!-- PAGE 7: PHARMACY APPLICATIONS (Super Admin only) -->
+  <section id="pharmacySection" class="page" data-page="pharmacies" hidden>
+    <div class="page-head"><h2>Pharmacy Applications</h2><p>Review, approve and manage pharmacy partners.</p></div>
+    <div id="paRoot"><div class="pa-lock">This section is available to the Super Admin only.</div></div>
+  </section>
 </main>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -370,6 +381,8 @@
         if (isSuper) {
           var bp = document.querySelector(".brand p");
           if (bp && bp.lastChild) bp.lastChild.nodeValue = "Head Office - Super Admin";
+          window.FX_IS_SUPER = true;
+          if (window.fxPharmacyInit) window.fxPharmacyInit();
         }
       } else if (!snap.exists) {
         showProblem("No document found in <b>users</b> for this account.<br>Your UID: <b>" + user.uid +
@@ -443,6 +456,8 @@
   <script src="admin-users.js"></script>
     <script src="admin-alerts.js"></script>
     <script src="admin-store.js"></script>
+    <script src="pharmacy-common.js"></script>
+    <script src="pharmacy-applications.js"></script>
 
 <!-- Delivery feedback: average stars, comments, new-feedback badge (read only) -->
 <script>
