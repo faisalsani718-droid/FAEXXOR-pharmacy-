@@ -115,6 +115,19 @@
   #out{margin-top:2px}
   .foot{text-align:center;font-size:.8rem;padding:14px 0 4px}
   .foot b{color:var(--head);letter-spacing:.04em}
+
+  /* pharmacy partners (register / check application) */
+  .partner{position:relative;overflow:hidden;background:linear-gradient(135deg,rgba(56,189,248,.16),rgba(167,232,192,.34)),var(--card)}
+  html.fx-dark .partner{background:linear-gradient(135deg,rgba(56,189,248,.14),rgba(134,217,167,.10)),var(--card)}
+  .partner::after{content:"";position:absolute;right:-60px;top:-60px;width:170px;height:170px;border-radius:50%;background:radial-gradient(circle,rgba(167,232,192,.55),transparent 70%);pointer-events:none}
+  .partner>*{position:relative;z-index:1}
+  .p-head{display:flex;align-items:center;gap:14px;margin-bottom:4px}
+  .p-head .ico{flex:none;width:52px;height:52px}
+  .p-head h3{margin:0;font-size:1.06rem;color:var(--ink);letter-spacing:-.01em;line-height:1.25}
+  .p-head p{margin:3px 0 0;font-size:.84rem}
+  .p-btns{display:grid;gap:10px;margin-top:16px}
+  .p-btns .btn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+  .p-note{margin:12px 2px 0;font-size:.78rem}
   @media (prefers-reduced-motion:reduce){*{transition:none !important}}
 </style>
 </head>
@@ -154,6 +167,20 @@
       <a class="tile" href="upload-prescription.html"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.6-2.4h6.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.4"/></svg></span>Upload Rx</a>
       <a class="tile" href="index.html#products"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.6 12.2a1 1 0 0 0 1 .8h9.4a1 1 0 0 0 1-.8L21 7H6"/></svg></span>Shop</a>
     </div>
+  </section>
+
+  <!-- pharmacy partners: anyone who owns a pharmacy can start here -->
+  <section class="card partner" aria-labelledby="partnerT">
+    <h2 class="t" id="pLabel">For pharmacies</h2>
+    <div class="p-head">
+      <span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9l1.5-5h13L20 9M4 9v11h16V9M4 9c0 1.7 1.3 3 3 3s3-1.3 3-3c0 1.7 1.3 3 3 3s3-1.3 3-3c0 1.7 1.3 3 3 3"/></svg></span>
+      <div><h3 id="partnerT">Own a pharmacy? Sell on FX PHARMARKET</h3><p id="pSub">Join as a verified partner and open your own shop.</p></div>
+    </div>
+    <div class="p-btns">
+      <a class="btn primary block" id="pBtnA" href="pharmacy-register.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Register your pharmacy</a>
+      <a class="btn ghost block" id="pBtnB" href="pharmacy-status.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Check my application</a>
+    </div>
+    <p class="p-note" id="pNote">Already applied? Sign in on the status page to see your progress and reply to our team.</p>
   </section>
 
   <!-- appearance -->
@@ -269,6 +296,35 @@
     g.appendChild(a); g.appendChild(b);
     hero.appendChild(g);
     $("out").hidden = true; $("stats").hidden = true; $("rxAlert").hidden = true;
+    partnerCard({});
+  }
+
+  // The "For pharmacies" card changes with the signed-in person:
+  // guests and customers see Register / Check, pending applicants see their application,
+  // approved pharmacies see "My pharmacy".
+  // SHOP_URL is where "My pharmacy" opens. Until the shop dashboard page exists it opens the status page.
+  var SHOP_URL = "pharmacy-status.html";
+  function partnerCard(data) {
+    var role = data && data.role, ps = data && data.pharmacyStatus;
+    var a = $("pBtnA"), b = $("pBtnB");
+    if (!a || !b) return;
+    function set(label, title, sub, btnA, hrefA, showB, note) {
+      $("pLabel").textContent = label;
+      $("partnerT").textContent = title;
+      $("pSub").textContent = sub;
+      a.lastChild.nodeValue = btnA; a.href = hrefA;
+      b.hidden = !showB;
+      $("pNote").textContent = note; $("pNote").hidden = !note;
+    }
+    if (role === "pharmacy" && ps === "suspended") {
+      set("Your pharmacy", "Your pharmacy is suspended", "Please read the reason and contact FX PHARMARKET support.", "View details", "pharmacy-status.html", false, "");
+    } else if (role === "pharmacy") {
+      set("Your pharmacy", "Your pharmacy is approved", "Welcome to FX PHARMARKET.", "My pharmacy", SHOP_URL, false, "Your shop dashboard for products and orders will open from here.");
+    } else if (role === "pharmacy_pending") {
+      set("Your pharmacy", "Your application is in progress", "Follow its progress and reply to our team.", "Check my application", "pharmacy-status.html", false, "");
+    } else {
+      set("For pharmacies", "Own a pharmacy? Sell on FX PHARMARKET", "Join as a verified partner and open your own shop.", "Register your pharmacy", "pharmacy-register.html", true, "Already applied? Sign in on the status page to see your progress and reply to our team.");
+    }
   }
 
   function showUser(u) {
@@ -290,6 +346,7 @@
     db.collection("users").doc(u.uid).get().then(function (d) {
       var n = d.exists && (d.data().name || d.data().fullName);
       if (n) { nm.textContent = n; av.textContent = String(n)[0].toUpperCase(); }
+      partnerCard(d.exists ? d.data() : {});
     }).catch(function () { /* keep the name we have */ });
 
     // activity numbers (read-only, the customer's own records)
