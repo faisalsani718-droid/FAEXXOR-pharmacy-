@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pharmacy Dashboard | FX PHARMARKET</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<style>
+:root{
+  --deep:#0284C7; --sky:#38BDF8; --mint:#A7E8C0; --white:#FFFFFF;
+  --ink:#0C4A6E; --muted:#5B7C92; --line:rgba(12,74,110,.12);
+  --glass:rgba(255,255,255,.72); --shadow:0 18px 50px rgba(2,132,199,.14);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);
+  background:radial-gradient(1200px 600px at 10% -10%,#E0F7FF 0%,transparent 60%),
+  radial-gradient(900px 500px at 110% 10%,#E6FBEF 0%,transparent 55%),#F5FBFF;min-height:100vh;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.hidden{display:none!important}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer;border:0;border-radius:14px;padding:12px 18px;font-weight:600;transition:transform .15s,box-shadow .15s}
+button:active{transform:scale(.98)}
+.btn{background:linear-gradient(135deg,var(--sky),var(--deep));color:#fff;box-shadow:0 10px 24px rgba(2,132,199,.28)}
+.btn.ghost{background:#fff;color:var(--deep);border:1px solid var(--line);box-shadow:none}
+.btn.mint{background:linear-gradient(135deg,var(--mint),#7FD9A6);color:var(--ink);box-shadow:0 10px 24px rgba(127,217,166,.35)}
+.btn.danger{background:#fff;color:#B42318;border:1px solid #F7C4BF;box-shadow:none}
+input,select,textarea{width:100%;padding:13px 14px;border-radius:14px;border:1px solid var(--line);background:#fff;color:var(--ink);outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--sky);box-shadow:0 0 0 4px rgba(56,189,248,.18)}
+label{display:block;font-size:13px;color:var(--muted);margin:14px 0 6px;font-weight:600}
+.card{background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border:1px solid rgba(255,255,255,.9);border-radius:22px;box-shadow:var(--shadow);padding:22px}
+h1{font-size:26px;letter-spacing:-.02em}
+h2{font-size:19px;letter-spacing:-.01em;margin-bottom:6px}
+.muted{color:var(--muted);font-size:14px;line-height:1.5}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.06em;color:var(--deep)}
+.brand i{width:34px;height:34px;border-radius:11px;background:linear-gradient(135deg,var(--sky),var(--mint));display:inline-block}
+.center{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.auth{width:100%;max-width:440px}
+.tabs{display:flex;gap:6px;background:rgba(12,74,110,.06);padding:5px;border-radius:14px;margin-top:18px}
+.tabs button{flex:1;background:transparent;color:var(--muted);padding:10px;border-radius:11px}
+.tabs button.on{background:#fff;color:var(--deep);box-shadow:0 4px 12px rgba(12,74,110,.08)}
+.msg{margin-top:12px;font-size:14px;padding:10px 12px;border-radius:12px;display:none}
+.msg.err{display:block;background:#FEF3F2;color:#B42318}
+.msg.ok{display:block;background:#ECFDF3;color:#067647}
+.badge{display:inline-block;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:700}
+.b-pending{background:#FEF9C3;color:#854D0E}.b-approved{background:#DCFCE7;color:#166534}
+.b-rejected{background:#FEE2E2;color:#991B1B}
+.layout{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
+.side{background:linear-gradient(180deg,#0EA5E9,#0369A1 70%);color:#fff;padding:26px 18px;position:sticky;top:0;height:100vh}
+.side .brand{color:#fff}.side .brand i{background:linear-gradient(135deg,#fff,var(--mint))}
+.nav{margin-top:28px;display:flex;flex-direction:column;gap:6px}
+.nav button{background:transparent;color:rgba(255,255,255,.85);text-align:left;padding:12px 14px;border-radius:12px;font-weight:600}
+.nav button.on,.nav button:hover{background:rgba(255,255,255,.16);color:#fff}
+.main{padding:28px;max-width:1100px;width:100%}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:22px;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
+.stat{padding:20px}.stat b{display:block;font-size:28px;margin-top:6px;color:var(--deep)}
+.section{display:none}.section.on{display:block}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row>*{flex:1;min-width:150px}
+.pill{display:inline-block;padding:4px 10px;border-radius:999px;background:var(--mint);color:var(--ink);font-size:12px;font-weight:700}
+.link{word-break:break-all;background:#F0FBFF;border:1px dashed var(--sky);padding:14px;border-radius:14px;margin-top:12px;color:var(--deep);font-weight:600}
+.mobile-nav{display:none}
+@media(max-width:820px){
+  .layout{grid-template-columns:1fr}
+  .side{display:none}
+  .main{padding:18px 16px 96px}
+  .mobile-nav{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.92);
+    backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:8px 6px calc(8px + env(safe-area-inset-bottom,0px));z-index:50}
+  .mobile-nav button{background:transparent;color:var(--muted);font-size:11px;padding:6px 2px;border-radius:10px}
+  .mobile-nav button.on{color:var(--deep);background:rgba(56,189,248,.14)}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ AUTH + REGISTRATION ============ -->
+<div id="authView" class="center hidden">
+  <div class="auth card">
+    <div class="brand"><i></i>FX PHARMARKET</div>
+    <h1 style="margin-top:18px">Pharmacy partner portal</h1>
+    <p class="muted" style="margin-top:6px">Register your pharmacy, then sell on FX PHARMARKET with your own shop link.</p>
+    <div class="tabs">
+      <button id="tabLogin" class="on" onclick="showAuth('login')">Log in</button>
+      <button id="tabRegister" onclick="showAuth('register')">Register pharmacy</button>
+    </div>
+
+    <form id="loginForm" style="margin-top:6px" onsubmit="login(event)">
+      <label>Email</label><input id="loginEmail" type="email" required autocomplete="email">
+      <label>Password</label><input id="loginPass" type="password" required autocomplete="current-password">
+      <button class="btn" style="width:100%;margin-top:20px">Log in</button>
+    </form>
+
+    <form id="registerForm" class="hidden" onsubmit="register(event)">
+      <label>Owner's full name</label><input id="regOwner" required>
+      <label>Pharmacy name</label><input id="regPharmacy" required>
+      <label>Phone number</label><input id="regPhone" type="tel" required>
+      <label>Pharmacy address</label><input id="regAddress" required>
+      <label>Pharmacist licence number</label><input id="regLicence" required>
+      <label>Email</label><input id="regEmail" type="email" required autocomplete="email">
+      <label>Password (min 6 characters)</label><input id="regPass" type="password" minlength="6" required autocomplete="new-password">
+      <button class="btn" style="width:100%;margin-top:20px">Submit for approval</button>
+      <p class="muted" style="margin-top:12px">Your pharmacy stays Pending until FX PHARMARKET approves it.</p>
+    </form>
+    <div id="authMsg" class="msg"></div>
+  </div>
+</div>
+
+<!-- ============ PENDING / REJECTED ============ -->
+<div id="statusView" class="center hidden">
+  <div class="auth card" style="text-align:center">
+    <div class="brand" style="justify-content:center"><i></i>FX PHARMARKET</div>
+    <h1 style="margin-top:20px" id="statusTitle">Application under review</h1>
+    <p class="muted" style="margin:10px 0 18px" id="statusText">We have received your pharmacy application. You will get your dashboard once it is approved.</p>
+    <span id="statusBadge" class="badge b-pending">Pending</span>
+    <div style="margin-top:22px"><button class="btn ghost" onclick="logout()">Log out</button></div>
+  </div>
+</div>
+
+<!-- ============ DASHBOARD ============ -->
+<div id="dashView" class="layout hidden">
+  <aside class="side">
+    <div class="brand"><i></i>FX PHARMARKET</div>
+    <nav class="nav" id="sideNav"></nav>
+  </aside>
+
+  <main class="main">
+    <div class="top">
+      <div>
+        <h1 id="shopName">My Pharmacy</h1>
+        <p class="muted">Manage your products, payments and orders</p>
+      </div>
+      <button class="btn ghost" onclick="logout()">Log out</button>
+    </div>
+
+    <!-- Overview -->
+    <section class="section" id="sec-overview">
+      <div class="grid">
+        <div class="card stat"><span class="muted">Products</span><b id="stProducts">0</b></div>
+        <div class="card stat"><span class="muted">Open orders</span><b id="stOpen">0</b></div>
+        <div class="card stat"><span class="muted">Paid sales</span><b id="stSales">₦0</b></div>
+        <div class="card stat"><span class="muted">Low / out of stock</span><b id="stLow">0</b></div>
+      </div>
+      <div class="card" style="margin-top:18px">
+        <h2>Your shop link</h2>
+        <p class="muted">Share this link or print its QR code. Customers who open it land on your shop.</p>
+        <div class="link" id="shopLinkText"></div>
+        <div class="row" style="margin-top:12px"><button class="btn" onclick="copyLink()">Copy link</button></div>
+      </div>
+    </section>
+
+    <!-- Products -->
+    <section class="section" id="sec-products">
+      <div class="card">
+        <h2 id="prodFormTitle">Add a product</h2>
+        <p class="muted">Products are saved under your pharmacy only. Other pharmacies cannot see or change them.</p>
+        <form onsubmit="saveProduct(event)">
+          <input type="hidden" id="pId">
+          <div class="row">
+            <div><label>Product name</label><input id="pName" required></div>
+            <div><label>Category</label><input id="pCat" placeholder="e.g. Tablets, Syrups"></div>
+          </div>
+          <div class="row">
+            <div><label>Price (₦)</label><input id="pPrice" type="number" min="0" step="0.01" required></div>
+            <div><label>Stock quantity</label><input id="pStock" type="number" min="0" step="1" required></div>
+            <div><label>Low stock alert at</label><input id="pLow" type="number" min="0" step="1" value="5"></div>
+          </div>
+          <div class="row" style="margin-top:18px">
+            <button class="btn">Save product</button>
+            <button type="button" class="btn ghost" onclick="resetProduct()">Clear</button>
+          </div>
+        </form>
+      </div>
+      <div class="card" style="margin-top:18px">
+        <h2>Your products</h2>
+        <div style="overflow-x:auto"><table>
+          <thead><tr><th>Name</th><th>Price</th><th>Stock</th><th>Status</th><th></th></tr></thead>
+          <tbody id="prodBody"></tbody>
+        </table></div>
+      </div>
+    </section>
+
+    <!-- Payment -->
+    <section class="section" id="sec-payment">
+      <div class="card">
+        <h2>Payment account</h2>
+        <p class="muted">Customer payments for your shop are settled into this account, after FX PHARMARKET's commission. Check the details carefully.</p>
+        <form onsubmit="savePayment(event)">
+          <label>Account name</label><input id="bAccName" required>
+          <label>Bank name</label><input id="bName" required>
+          <label>Account number (10 digits)</label><input id="bNumber" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" required>
+          <button class="btn" style="margin-top:20px">Save payment details</button>
+        </form>
+        <div id="payMsg" class="msg"></div>
+      </div>
+    </section>
+
+    <!-- Orders -->
+    <section class="section" id="sec-orders">
+      <div class="card">
+        <h2>Orders for your shop</h2>
+        <p class="muted">Only orders that include your products appear here.</p>
+        <div style="overflow-x:auto"><table>
+          <thead><tr><th>Order</th><th>Customer</th><th>Total</th><th>Payment</th><th>Status</th><th></th></tr></thead>
+          <tbody id="orderBody"></tbody>
+        </table></div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="mobile-nav" id="mobileNav"></nav>
+</div>
+
+<script>
+/* ==== 1. FIREBASE CONFIG ====
+   Paste the same config object you already use in firebase.js.
+   Replace the placeholders below before deploying. */
+const firebaseConfig = {
+  apiKey: "PASTE_FROM_firebase.js",
+  authDomain: "PASTE_FROM_firebase.js",
+  projectId: "PASTE_FROM_firebase.js",
+  storageBucket: "PASTE_FROM_firebase.js",
+  messagingSenderId: "PASTE_FROM_firebase.js",
+  appId: "PASTE_FROM_firebase.js"
+};
+const SHOP_BASE = "https://www.fxpharmarket.com.ng/shop.html?id=";
+
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+
+/* ==== 2. HELPERS ==== */
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const naira = n => "₦" + Number(n || 0).toLocaleString("en-NG", {maximumFractionDigits: 2});
+function show(view){ ["authView","statusView","dashView"].forEach(v => $(v).classList.toggle("hidden", v !== view)); }
+function say(id, text, type){ const el = $(id); el.textContent = text; el.className = "msg " + type; }
+function friendly(err){
+  const map = {
+    "auth/email-already-in-use":"That email already has an account. Try logging in.",
+    "auth/invalid-email":"Please enter a valid email.",
+    "auth/weak-password":"Password must be at least 6 characters.",
+    "auth/invalid-credential":"Email or password is incorrect.",
+    "auth/user-not-found":"Email or password is incorrect.",
+    "auth/wrong-password":"Email or password is incorrect.",
+    "auth/too-many-requests":"Too many attempts. Please wait a few minutes."
+  };
+  return map[err.code] || "Something went wrong. Please try again.";
+}
+function showAuth(which){
+  const login = which === "login";
+  $("loginForm").classList.toggle("hidden", !login);
+  $("registerForm").classList.toggle("hidden", login);
+  $("tabLogin").classList.toggle("on", login);
+  $("tabRegister").classList.toggle("on", !login);
+  $("authMsg").className = "msg";
+}
+
+/* ==== 3. REGISTRATION ====
+   Creates the login, then a pharmacy record with status "pending".
+   Firestore rules must stop users from setting status themselves. */
+async function register(e){
+  e.preventDefault();
+  const btn = e.target.querySelector("button");
+  btn.disabled = true;
+  try{
+    const cred = await auth.createUserWithEmailAndPassword($("regEmail").value.trim(), $("regPass").value);
+    const uid = cred.user.uid;
+    await db.collection("pharmacies").doc(uid).set({
+      ownerUid: uid,
+      ownerName: $("regOwner").value.trim(),
+      pharmacyName: $("regPharmacy").value.trim(),
+      phone: $("regPhone").value.trim(),
+      address: $("regAddress").value.trim(),
+      licenceNumber: $("regLicence").value.trim(),
+      email: $("regEmail").value.trim(),
+      status: "pending",
+      bankName: "", accountName: "", accountNumber: "",
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+    e.target.reset();
+    // onAuthStateChanged will show the pending screen
+  }catch(err){
+    say("authMsg", friendly(err), "err");
+  }finally{ btn.disabled = false; }
+}
+
+async function login(e){
+  e.preventDefault();
+  try{ await auth.signInWithEmailAndPassword($("loginEmail").value.trim(), $("loginPass").value); }
+  catch(err){ say("authMsg", friendly(err), "err"); }
+}
+function logout(){ auth.signOut(); }
+
+/* ==== 4. SESSION GATE ==== */
+let me = null, unsubProducts = null, unsubOrders = null;
+let products = [], orders = [];
+
+auth.onAuthStateChanged(async user => {
+  if(!user){ show("authView"); return; }
+  try{
+    const snap = await db.collection("pharmacies").doc(user.uid).get();
+    if(!snap.exists){ show("authView"); say("authMsg","No pharmacy profile found for this account. Please register.","err"); return; }
+    me = { uid: user.uid, ...snap.data() };
+    if(me.status === "approved"){ openDashboard(); }
+    else { showStatus(me.status); }
+  }catch(err){
+    say("authMsg","Could not load your pharmacy. Check your connection and try again.","err");
+    show("authView");
+  }
+});
+
+function showStatus(status){
+  show("statusView");
+  const map = {
+    pending:  ["Application under review","We have received your pharmacy application. You will get your dashboard once it is approved.","b-pending","Pending"],
+    rejected: ["Application not approved","Your application was not approved. Contact FX PHARMARKET for details.","b-rejected","Rejected"],
+    suspended:["Account suspended","Your shop is currently suspended. Contact FX PHARMARKET.","b-rejected","Suspended"]
+  };
+  const [title, text, cls, label] = map[status] || map.pending;
+  $("statusTitle").textContent = title;
+  $("statusText").textContent = text;
+  $("statusBadge").className = "badge " + cls;
+  $("statusBadge").textContent = label;
+}
+
+/* ==== 5. NAVIGATION ==== */
+const SECTIONS = [
+  ["overview","Overview","◎"],["products","Products","▦"],["payment","Payment","₦"],["orders","Orders","≡"]
+];
+function buildNav(){
+  const html = SECTIONS.map(([id,label,icon]) =>
+    `<button data-sec="${id}" onclick="goTo('${id}')">${icon}&nbsp; ${label}</button>`).join("");
+  $("sideNav").innerHTML = html;
+  $("mobileNav").innerHTML = SECTIONS.map(([id,label,icon]) =>
+    `<button data-sec="${id}" onclick="goTo('${id}')"><div>${icon}</div>${label}</button>`).join("");
+}
+function goTo(id){
+  document.querySelectorAll(".section").forEach(s => s.classList.toggle("on", s.id === "sec-" + id));
+  document.querySelectorAll("[data-sec]").forEach(b => b.classList.toggle("on", b.dataset.sec === id));
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+/* ==== 6. DASHBOARD ==== */
+function openDashboard(){
+  show("dashView");
+  $("shopName").textContent = me.pharmacyName || "My Pharmacy";
+  $("shopLinkText").textContent = SHOP_BASE + me.uid;
+  $("bAccName").value = me.accountName || "";
+  $("bName").value = me.bankName || "";
+  $("bNumber").value = me.accountNumber || "";
+  buildNav();
+  goTo("overview");
+  listenProducts();
+  listenOrders();
+}
+
+// Products: only this pharmacy's items (rules must enforce pharmacyId == auth.uid)
+function listenProducts(){
+  if(unsubProducts) unsubProducts();
+  unsubProducts = db.collection("products").where("pharmacyId","==",me.uid).onSnapshot(snap => {
+    products = snap.docs.map(d => ({id:d.id, ...d.data()}));
+    renderProducts();
+  }, () => alert("Could not load products. Check your connection."));
+}
+function renderProducts(){
+  const sorted = [...products].sort((a,b) => (a.name||"").localeCompare(b.name||""));
+  $("prodBody").innerHTML = sorted.map(p => {
+    const low = Number(p.stock) <= Number(p.lowStockAt ?? 5);
+    const state = !p.active ? "Archived" : Number(p.stock) === 0 ? "Out" : low ? "Low" : "In stock";
+    return `<tr>
+      <td><b>${esc(p.name)}</b><div class="muted">${esc(p.category)}</div></td>
+      <td>${naira(p.price)}</td><td>${esc(p.stock)}</td>
+      <td><span class="pill">${state}</span></td>
+      <td style="white-space:nowrap">
+        <button class="btn ghost" style="padding:8px 12px" onclick="editProduct('${p.id}')">Edit</button>
+        <button class="btn danger" style="padding:8px 12px" onclick="toggleProduct('${p.id}', ${!p.active})">${p.active ? "Archive" : "Restore"}</button>
+      </td></tr>`;
+  }).join("") || `<tr><td colspan="5" class="muted">No products yet. Add your first product above.</td></tr>`;
+  $("stProducts").textContent = products.filter(p => p.active).length;
+  $("stLow").textContent = products.filter(p => p.active && Number(p.stock) <= Number(p.lowStockAt ?? 5)).length;
+}
+function editProduct(id){
+  const p = products.find(x => x.id === id); if(!p) return;
+  $("pId").value = p.id; $("pName").value = p.name; $("pCat").value = p.category || "";
+  $("pPrice").value = p.price; $("pStock").value = p.stock; $("pLow").value = p.lowStockAt ?? 5;
+  $("prodFormTitle").textContent = "Edit product";
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+function resetProduct(){
+  $("pId").value = ""; document.querySelector("#sec-products form").reset();
+  $("pLow").value = 5; $("prodFormTitle").textContent = "Add a product";
+}
+async function saveProduct(e){
+  e.preventDefault();
+  const data = {
+    pharmacyId: me.uid,
+    name: $("pName").value.trim(),
+    category: $("pCat").value.trim(),
+    price: Number($("pPrice").value),
+    stock: Math.floor(Number($("pStock").value)),
+    lowStockAt: Math.floor(Number($("pLow").value || 5)),
+    active: true,
+    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+  };
+  if(data.price < 0 || data.stock < 0){ alert("Price and stock cannot be negative."); return; }
+  try{
+    const id = $("pId").value;
+    if(id){
+      delete data.active; // keep current active state when editing
+      await db.collection("products").doc(id).update(data);
+    }else{
+      data.createdAt = firebase.firestore.FieldValue.serverTimestamp();
+      await db.collection("products").add(data);
+    }
+    resetProduct();
+  }catch(err){ alert("Could not save the product. Please try again."); }
+}
+async function toggleProduct(id, active){
+  try{ await db.collection("products").doc(id).update({active, updatedAt: firebase.firestore.FieldValue.serverTimestamp()}); }
+  catch(err){ alert("Could not update the product."); }
+}
+
+// Payment details (only bank fields are editable here)
+async function savePayment(e){
+  e.preventDefault();
+  const num = $("bNumber").value.trim();
+  if(!/^\d{10}$/.test(num)){ say("payMsg","Account number must be exactly 10 digits.","err"); return; }
+  try{
+    await db.collection("pharmacies").doc(me.uid).update({
+      accountName: $("bAccName").value.trim(),
+      bankName: $("bName").value.trim(),
+      accountNumber: num,
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+    me = {...me, accountName: $("bAccName").value.trim(), bankName: $("bName").value.trim(), accountNumber: num};
+    say("payMsg","Payment details saved.","ok");
+  }catch(err){ say("payMsg","Could not save. Please try again.","err"); }
+}
+
+// Orders: only orders that include this pharmacy
+function listenOrders(){
+  if(unsubOrders) unsubOrders();
+  unsubOrders = db.collection("orders").where("pharmacyIds","array-contains",me.uid).onSnapshot(snap => {
+    orders = snap.docs.map(d => ({id:d.id, ...d.data()}));
+    renderOrders();
+  }, () => {});
+}
+function renderOrders(){
+  const sorted = [...orders].sort((a,b) => (b.createdAt?.seconds||0) - (a.createdAt?.seconds||0));
+  $("orderBody").innerHTML = sorted.map(o => {
+    const mine = (o.items||[]).filter(i => i.pharmacyId === me.uid);
+    const total = mine.reduce((s,i) => s + Number(i.price||0) * Number(i.qty||0), 0);
+    return `<tr>
+      <td>${esc(o.id.slice(0,8))}</td>
+      <td>${esc(o.customerName || "Customer")}<div class="muted">${esc(o.customerPhone||"")}</div></td>
+      <td>${naira(total)}</td>
+      <td>${esc(o.paymentStatus || "pending")}</td>
+      <td><span class="pill">${esc(o.shopStatus?.[me.uid] || "pending")}</span></td>
+      <td><select onchange="setOrderStatus('${o.id}', this.value)" style="padding:8px;width:auto">
+        ${["pending","preparing","ready","delivered"].map(s => `<option ${(o.shopStatus?.[me.uid]||"pending")===s?"selected":""}>${s}</option>`).join("")}
+      </select></td></tr>`;
+  }).join("") || `<tr><td colspan="6" class="muted">No orders yet.</td></tr>`;
+  const open = orders.filter(o => !["delivered"].includes(o.shopStatus?.[me.uid] || "pending")).length;
+  const sales = orders.filter(o => o.paymentStatus === "paid").reduce((s,o) =>
+    s + (o.items||[]).filter(i => i.pharmacyId === me.uid).reduce((t,i) => t + Number(i.price||0)*Number(i.qty||0), 0), 0);
+  $("stOpen").textContent = open;
+  $("stSales").textContent = naira(sales);
+}
+// Writes the pharmacy's own status for its part of the order (rules restrict this to its own field)
+async function setOrderStatus(orderId, status){
+  try{ await db.collection("orders").doc(orderId).update({[`shopStatus.${me.uid}`]: status}); }
+  catch(err){ alert("Could not update the order status."); }
+}
+
+function copyLink(){
+  navigator.clipboard?.writeText(SHOP_BASE + me.uid).then(() => alert("Shop link copied."), () => alert("Copy failed. Select and copy the link manually."));
+}
+</script>
+</body>
+</html>
